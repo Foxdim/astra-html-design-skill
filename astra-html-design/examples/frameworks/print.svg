@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560" fill="none">
+  <rect width="480" height="560" fill="#ff764c"/>
+  <circle cx="248" cy="235" r="154" fill="#ffdf65"/>
+  <path d="M-30 245q60-54 120 0t120 0 120 0 120 0 120 0V570H-30Z" fill="#173e74"/>
+  <g stroke="#ffead0" stroke-width="9">
+    <path id="wave" d="M-30 280q60-54 120 0t120 0 120 0 120 0 120 0"/>
+    <use href="#wave" y="36"/><use href="#wave" y="72"/><use href="#wave" y="108"/>
+    <use href="#wave" y="144"/><use href="#wave" y="180"/><use href="#wave" y="216"/><use href="#wave" y="252"/>
+  </g>
+  <g stroke="#173e74" stroke-width="7" stroke-linecap="round">
+    <path d="M110 159q19-10 38 7 10-19 32-18M182 114q16-6 29 7 11-16 28-12M266 180q27-16 50 5 16-27 43-26"/>
+  </g>
+</svg>

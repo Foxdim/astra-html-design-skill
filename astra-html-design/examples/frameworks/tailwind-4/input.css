@@ -1,0 +1,26 @@
+@import "tailwindcss" source(none);
+@source "./index.html";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-harbor: var(--accent);
+  --color-on-harbor: var(--on-accent);
+  --color-ink: var(--text);
+  --color-muted: var(--secondary);
+  --color-paper: var(--page);
+  --color-surface: var(--surface);
+  --color-line: var(--edge);
+  --color-selection: var(--selected);
+}
+
+@layer components {
+  .slot { @apply flex cursor-pointer items-center gap-3 rounded-lg border border-line p-3; }
+  .slot input { @apply size-4 accent-harbor; }
+  .slot:has(:checked) { @apply border-harbor bg-selection; }
+  .slot:has(:disabled) { @apply cursor-not-allowed text-muted; }
+  .action { @apply mt-5 w-full cursor-pointer rounded-lg bg-harbor px-4 py-3 font-semibold text-on-harbor; }
+  .action:hover { background: var(--hover); }
+  .action:disabled { cursor: not-allowed; opacity: .65; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evening shows | Frame Cinema</title>
+  <link rel="stylesheet" href="shows.css">
+  <script defer src="shows.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap identity">
+      <strong>Frame Cinema</strong>
+      <span>Sample schedule</span>
+    </div>
+    <div class="wrap cover">
+      <h1>Evening<br>shows</h1>
+      <svg class="projector" viewBox="0 0 340 172" aria-hidden="true">
+        <path fill="#e6ff85" d="M0 0 268 79v14L0 172Z"/>
+        <path fill="#302976" d="M34 15 86 30 86 142 34 157ZM98 34 139 46 139 126 98 138ZM149 49 179 58 179 114 149 123Z"/>
+        <circle cx="277" cy="49" r="26" fill="none" stroke="currentColor" stroke-width="9"/>
+        <circle cx="319" cy="58" r="15" fill="none" stroke="currentColor" stroke-width="8"/>
+        <path fill="currentColor" d="M264 74h64v37h-64zm-20 1 14 6v11l-14 6zm44 32h9l-13 37h-9zm9 0h9l13 37h-9z"/>
+      </svg>
+    </div>
+  </header>
+  <main class="wrap">
+    <form id="filters" hidden>
+      <label>Screen
+        <select name="hall">
+          <option value="all">All screens</option>
+          <option value="1">Screen 1</option>
+          <option value="2">Screen 2</option>
+        </select>
+      </label>
+      <label><input type="checkbox" name="available"> Only shows with seats</label>
+    </form>
+    <p id="count" role="status"></p>
+    <ol id="shows" aria-label="Showtimes">
+      <li data-hall="1" data-available="yes">
+        <time datetime="18:30">18:30</time>
+        <div><h2>The Shore</h2><p>Screen 1 · English · 94&nbsp;min</p></div>
+        <span>Seats available</span>
+      </li>
+      <li data-hall="2" data-available="no">
+        <time datetime="19:15">19:15</time>
+        <div><h2>Leaving the City on a Winter Night</h2><p>Screen 2 · Subtitles · 112&nbsp;min</p></div>
+        <span>Sold out</span>
+      </li>
+      <li data-hall="1" data-available="yes">
+        <time datetime="20:45">20:45</time>
+        <div><h2>The Last Ferry</h2><p>Screen 1 · English · 86&nbsp;min</p></div>
+        <span>Seats available</span>
+      </li>
+    </ol>
+    <div id="empty" hidden>
+      <p>Choose another screen or include sold-out shows.</p>
+      <button type="reset" form="filters">Clear filters</button>
+    </div>
+  </main>
+</body>
+</html>
