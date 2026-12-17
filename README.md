@@ -1,48 +1,133 @@
-# Astra HTML Design Skill
+# ✨ Astra HTML Design
 
-**A practical UI/UX design and frontend development skill for AI coding agents.**
+\<p align="center">   \<img src="[https://img.shields.io/badge/ASTRA-HTML%20DESIGN-7C5CFC?style=for-the-badge&logo=html5&logoColor=white](https://img.shields.io/badge/ASTRA-HTML%20DESIGN-7C5CFC?style=for-the-badge\&logo=html5\&logoColor=white)" alt="Astra HTML Design" />   \<img src="[https://img.shields.io/badge/AI-CODING%20SKILL-00A67E?style=for-the-badge&logo=openai&logoColor=white](https://img.shields.io/badge/AI-CODING%20SKILL-00A67E?style=for-the-badge\&logo=openai\&logoColor=white)" alt="AI Coding Skill" />   \<img src="[https://img.shields.io/badge/LICENSE-MIT-blue?style=for-the-badge](https://img.shields.io/badge/LICENSE-MIT-blue?style=for-the-badge)" alt="MIT License" /> \</p>
 
-Astra HTML Design helps AI coding agents create modern, polished, accessible, and production-ready web interfaces using HTML, CSS, JavaScript, and popular frontend frameworks.
+\<h3 align="center">Build beautiful interfaces. Write better code. Design with intelligence.\</h3>
 
-It focuses on intentional design decisions, consistent visual systems, responsive layouts, usability, and high-quality frontend implementation.
+\<p align="center">
+&#x20; An AI-powered frontend design skill for creating modern, responsive, accessible and production-ready web interfaces.
+\</p>
 
-## Features
+\<p align="center">
+&#x20; \<a href="[https://www.foxdim.com](https://www.foxdim.com)">🌐 FOXDIM Website\</a>
+&#x20; \&nbsp; • \&nbsp;
+&#x20; \<a href="[https://github.com/Foxdim/astra-html-design-skill](https://github.com/Foxdim/astra-html-design-skill)">⭐ GitHub Repository\</a>
+\</p>
 
-- **Modern UI/UX:** Create clean, professional, and visually distinctive interfaces.
-- **Anti-AI-Slop:** Avoid generic AI-generated layouts, repetitive cards, unnecessary gradients, and predictable design patterns.
-- **Responsive Design:** Build interfaces that work across desktop, tablet, and mobile devices.
-- **Design Systems:** Maintain consistent typography, spacing, colors, components, and visual hierarchy.
-- **Framework Awareness:** Respect the existing project's technology stack and conventions.
-- **Screenshot Review:** Inspect rendered interfaces and identify visual issues.
-- **Accessibility:** Follow practical accessibility and semantic HTML principles.
-- **Performance:** Avoid unnecessary dependencies, excessive CSS, and inefficient frontend implementations.
-- **Animations:** Use meaningful transitions and micro-interactions without compromising usability.
-- **Code Quality:** Produce maintainable, reusable, and production-oriented frontend code.
+---
 
-## Supported Technologies
+## 🚀 What is Astra HTML Design?
 
-The skill can assist with projects using:
+**Astra HTML Design** is a frontend design skill built for AI coding agents.
 
-- HTML5
-- CSS3
-- JavaScript
-- Bootstrap 5
-- Tailwind CSS v3 / v4
-- Vue.js
-- React
-- Laravel Blade
-- Livewire
-- Existing WordPress themes and frontend templates
+It provides practical design guidance, UI/UX principles and frontend development standards to help AI agents create interfaces that look intentional, feel polished and work across different devices.
 
-The skill does not require a specific framework. It adapts to the technologies already used by the project.
+Instead of generating generic, repetitive AI-looking interfaces, Astra encourages thoughtful layouts, consistent visual systems and production-quality frontend implementation.
 
-## Installation
+## ✨ Features
+
+\<table>
+\<tr>
+\<td width="50%">
+
+### 🎨 Modern UI/UX
+
+- Clean and contemporary interfaces
+- Consistent visual hierarchy
+- Thoughtful spacing and typography
+- Professional color systems
+
+\</td>
+\<td width="50%">
+
+### 📱 Responsive Design
+
+- Mobile-first approach
+- Tablet and desktop layouts
+- Flexible component structures
+- Cross-device consistency
+
+\</td>
+\</tr>
+\<tr>
+\<td width="50%">
+
+### 🧩 Design Systems
+
+- Reusable UI patterns
+- Consistent components
+- Design tokens
+- Maintainable styling
+
+\</td>
+\<td width="50%">
+
+### ⚡ Code Quality
+
+- Semantic HTML
+- Accessible interfaces
+- Performance-conscious implementation
+- Clean and maintainable code
+
+\</td>
+\</tr>
+\<tr>
+\<td width="50%">
+
+### 🎯 Anti-AI-Slop
+
+- Avoid generic AI-generated layouts
+- More intentional design decisions
+- Better visual balance
+- Distinctive interface design
+
+\</td>
+\<td width="50%">
+
+### 🔍 Design Review
+
+- Layout consistency checks
+- Responsive behavior review
+- Accessibility considerations
+- Visual quality improvements
+
+\</td>
+\</tr>
+\</table>
+
+## 🛠️ Technology Compatibility
+
+\<p>
+\<img src="[https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white](https://img.shields.io/badge/HTML5-E34F26?style=flat-square\&logo=html5\&logoColor=white)" />
+\<img src="[https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white](https://img.shields.io/badge/CSS3-1572B6?style=flat-square\&logo=css3\&logoColor=white)" />
+\<img src="[https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square\&logo=javascript\&logoColor=black)" />
+\<img src="[https://img.shields.io/badge/Bootstrap-7952B3?style=flat-square&logo=bootstrap&logoColor=white](https://img.shields.io/badge/Bootstrap-7952B3?style=flat-square\&logo=bootstrap\&logoColor=white)" />
+\<img src="[https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square\&logo=tailwindcss\&logoColor=white)" />
+\<img src="[https://img.shields.io/badge/Vue.js-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white](https://img.shields.io/badge/Vue.js-4FC08D?style=flat-square\&logo=vuedotjs\&logoColor=white)" />
+\<img src="[https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black](https://img.shields.io/badge/React-61DAFB?style=flat-square\&logo=react\&logoColor=black)" />
+\<img src="[https://img.shields.io/badge/Laravel-FF2D20?style=flat-square&logo=laravel&logoColor=white](https://img.shields.io/badge/Laravel-FF2D20?style=flat-square\&logo=laravel\&logoColor=white)" />
+\<img src="[https://img.shields.io/badge/WordPress-21759B?style=flat-square&logo=wordpress&logoColor=white](https://img.shields.io/badge/WordPress-21759B?style=flat-square\&logo=wordpress\&logoColor=white)" />
+\</p>
+
+Designed to provide guidance for projects involving:
+
+- HTML, CSS and JavaScript
+- Bootstrap 5 and Tailwind CSS
+- Vue.js and React
+- Laravel Blade and Livewire
+- Existing WordPress themes and frontend projects
+
+*Actual compatibility depends on the coding agent and the project's architecture.*
+
+## 📦 Installation
+
+Astra is distributed as an agent skill. Clone the repository directly into your agent's skill directory.
 
 ### Claude Code
 
-**Global installation (recommended)**
+**Global installation**
 
-Available across all your projects:
+Available across your projects:
 
 ```bash
 mkdir -p ~/.claude/skills
@@ -53,7 +138,7 @@ git clone https://github.com/Foxdim/astra-html-design-skill.git \
 
 **Project-level installation**
 
-Available only inside the current project:
+Available only in the current project:
 
 ```bash
 mkdir -p .claude/skills
@@ -62,9 +147,7 @@ git clone https://github.com/Foxdim/astra-html-design-skill.git \
 .claude/skills/astra-html-design
 ```
 
-### Kilo Code and Other Agents
-
-For agents that support the `.agents/skills` directory:
+### Kilo Code and other compatible agents
 
 **Global installation**
 
@@ -84,86 +167,107 @@ git clone https://github.com/Foxdim/astra-html-design-skill.git \
 .agents/skills/astra-html-design
 ```
 
-> Note: Skill discovery paths vary between AI coding agents. Make sure your agent supports the selected directory. Claude Code uses `.claude/skills` for project skills and `~/.claude/skills` for personal skills.
+> **Note:** Skill discovery directories may differ between coding agents and their versions. Check your agent's documentation if automatic discovery does not work.
 
-## Updating
+### Verify Installation
 
-If you installed the skill using Git:
+After installation, the directory should look like this:
+
+```text
+astra-html-design/
+├── SKILL.md
+├── references/
+├── ...
+```
+
+Make sure `SKILL.md` is directly inside the skill directory.
+
+```bash
+ls -la ~/.agents/skills/astra-html-design/
+```
+
+## 💡 Usage
+
+Once installed, ask your AI coding agent to use Astra when working on frontend tasks.
+
+**Example prompts:**
+
+```text
+Use Astra HTML Design to redesign this dashboard.
+```
+
+```text
+Create a modern, responsive landing page using Bootstrap 5.
+```
+
+```text
+Improve the UI/UX of this existing WordPress website
+without breaking its current functionality.
+```
+
+```text
+Review this page for responsive design,
+accessibility and visual consistency.
+```
+
+```text
+Build a clean and professional SaaS admin panel
+using the existing project architecture.
+```
+
+## 🔄 Updating
+
+If Astra was installed using Git, updating is simple.
+
+**Claude Code – Global**
 
 ```bash
 cd ~/.claude/skills/astra-html-design
 git pull
 ```
 
-For `.agents/skills` installations:
+**Kilo Code / Compatible Agents – Global**
 
 ```bash
 cd ~/.agents/skills/astra-html-design
 git pull
 ```
 
-For project-level installations, run the same command inside the project's skill directory.
+For project-level installations, run `git pull` inside the corresponding project skill directory.
 
-## Verification
+## 🎯 Design Philosophy
 
-After installation, verify that the skill file exists:
+**Good design is intentional, not accidental.**
 
-```bash
-ls -la ~/.claude/skills/astra-html-design/SKILL.md
-```
+Astra follows a few simple principles:
 
-Or:
+- Avoid unnecessary visual complexity.
+- Prioritize usability over decoration.
+- Maintain consistency throughout the interface.
+- Respect existing project architecture.
+- Build responsive interfaces from the beginning.
+- Write code that developers can maintain.
 
-```bash
-ls -la ~/.agents/skills/astra-html-design/SKILL.md
-```
+## 🤝 Contributing
 
-Restart your AI coding agent if the skill does not appear automatically.
+Contributions, suggestions and improvements are welcome!
 
-## Usage
+If you find a bug, have an idea or want to improve Astra, feel free to open an issue or submit a pull request.
 
-Once installed, the AI agent can discover and use Astra HTML Design when relevant.
+## 📄 License
 
-You can also explicitly request it:
+This project is licensed under the **MIT License**.
 
-```text
-Use the Astra HTML Design skill to redesign this page.
-```
+---
 
-```text
-Review the current frontend and improve its visual quality,
-responsive behavior, accessibility, and usability.
-```
-
-```text
-Build a modern, professional landing page while respecting
-the existing framework and project conventions.
-```
-
-## Design Philosophy
-
-Astra HTML Design follows a few core principles:
-
-1. **Intentional Design:** Every visual element should have a purpose.
-2. **Visual Hierarchy:** Important information should be immediately recognizable.
-3. **Consistency:** Components should follow a coherent design system.
-4. **Usability First:** Beautiful interfaces must also be easy to use.
-5. **Responsive by Default:** Mobile support is not an afterthought.
-6. **No Unnecessary Complexity:** Prefer simple, maintainable solutions.
-7. **Respect Existing Projects:** Improve the current architecture instead of unnecessarily replacing it.
-
-## WordPress and Elementor
-
-Astra HTML Design can help with frontend work in WordPress projects, including HTML, CSS, JavaScript, and existing theme customization.
-
-However, it is not a dedicated Elementor development skill. Elementor-specific workflows, custom widgets, Theme Builder, Dynamic Tags, Loop Builder, and Elementor APIs may require additional documentation or specialized skills.
-
-## License
-
-MIT License.
-
-## Repository
-
-[Foxdim/astra-html-design-skill](https://github.com/Foxdim/astra-html-design-skill)
-
-Developed and maintained by **FOXDIM**.
+\<p align="center">
+&#x20; \<b>Designed for better interfaces. Built for better development.\</b>
+&#x20; \<br />\<br />
+&#x20; \<a href="[https://www.foxdim.com](https://www.foxdim.com)">
+&#x20;   \<img src="[https://img.shields.io/badge/Developed%20by-FOXDIM-6546D8?style=for-the-badge](https://img.shields.io/badge/Developed%20by-FOXDIM-6546D8?style=for-the-badge)" alt="FOXDIM" />
+&#x20; \</a>
+&#x20; \<br />\<br />
+&#x20; 🌐 \<a href="[https://www.foxdim.com](https://www.foxdim.com)">www\.foxdim.com\</a>
+&#x20; \<br />
+&#x20; \<sub>© FOXDIM\</sub>
+\</p>
