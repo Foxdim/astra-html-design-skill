@@ -26,6 +26,7 @@ async function test() {
         await settle(page);
         const metrics = await page.evaluate(measure);
         assert.equal(metrics.overflowPx, 0);
+        assert.deepEqual(metrics.covered, []);
         assert.deepEqual(metrics.splitWords, []);
         assert.equal(metrics.brokenImages, 0);
         const switchView = await page.locator('header a:not(.brand)').boundingBox();
@@ -33,6 +34,11 @@ async function test() {
         assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
       }
       await open('index.html');
+      if (width === 390) {
+        const obstruction = await page.addStyleTag({ content: '#offer {position:fixed;inset:0;z-index:10;background:white}' });
+        assert.ok((await page.evaluate(measure)).covered.some(item => item.tag === 'h1#title'));
+        await obstruction.evaluate(el => el.remove());
+      }
       const img = page.locator('img');
       assert.ok(await img.evaluate(el => el.naturalWidth > 0));
       const source = await img.evaluate(el => el.currentSrc.split('/').pop());

@@ -1,4 +1,4 @@
-# Astra HTML Design v2.4: setup and use
+# Astra HTML Design v2.4.1: setup and use
 
 **Start with [SKILL.md](SKILL.md).** This is a set of instructions, examples, and tools. It does not train a model or give it new permissions. A text-only model cannot see a PNG just because it has this skill. All guides work offline. Browser automation is optional.
 
@@ -201,6 +201,8 @@ Review mode accepts a trusted absolute local HTML file or a local URL. For file 
 At 390 and 1280 px the optional axe check runs available WCAG 2.0, 2.1 and 2.2 A/AA tagged rules in both themes. `accessibility.failures` gives counts and up to ten targets per rule. `accessibility.manual` lists incomplete checks. Missing `accessibility` means no scan for that run. This is not a compliance verdict. Inspect gradients, pictures, keyboard use, and interaction states yourself.
 
 **Exit 2:** Read `report.json` and open the named pictures. Investigate each warning. `cellSpills` points to possible text crossing a table cell. `actionTop` records the optional action's position. `hiddenOutside` counts hidden off-screen boxes separately. `scrollAreas` and `outside[].localScroll` help locate local scroll regions. Verify that they actually work. **Exit 1:** The run failed. **Exit 0:** Recording finished, not proof of quality. See [32 Self-check](references/32-self-check.md) for manual tests and the fix loop.
+
+`notes` are questions, not failures. A final button below the screen can be correct. Look for the subject and the start of the task before trying to shorten a page. `covered` samples the visible centers of common controls, headings, values and elements with `data-review` for fixed or sticky layers. It can miss partial overlap, pointer-transparent layers and problems after scrolling. It skips background checks for a modal. Test with the longest error and the keyboard open. A sticky button that covers a total is worse than one that needs a short scroll.
 
 **Basic capture without `--review`:**
 

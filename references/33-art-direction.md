@@ -43,6 +43,8 @@ Open the [visitor page](../examples/atelier/index.html) and [staff view](../exam
 
 ## Compare before accepting
 
+**Do not optimize the screenshot for the test.** In a museum exercise the first draft showed a distinctive letter specimen and the exhibition title, but the review button needed a scroll. A later draft started with four full-width options, pushed the title below the form and covered the total with a fixed button. The button was easier to measure. The design was worse. A better trial: keep the title and specimen beside a compact choice list on wide screens. On phones, use a shorter specimen with the title, then choices, total and action in order. Compare at the same size. If the first version explains the subject better, keep that part. Sticky controls must earn their space even on short screens. Check at the top, halfway down and at the last field, including validation messages.
+
 1. **At a glance:** View the first screen small. Point to the largest shape and the highest contrast. Are they the right things? If a switch, banner or empty box wins, reduce it. If all parts compete, remove one treatment before adding another.
 2. **At real size:** Read the first useful sentence, the longest title, one number and the next action. Check the crop at 390 and 1280 px. If the picture is a substitute rather than evidence, use [34 Images](34-images.md). For a working tool, check whether rows align and different states can be told apart without color.
 3. **With the brand covered:** Name a detail that still explains the subject. If nothing remains, replace one generic section with something specific. Do not add a decorative hero to a tool just to pass this check.

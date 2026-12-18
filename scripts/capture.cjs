@@ -38,6 +38,9 @@ function measure() {
   const splitWords = [];
   const cellSpills = [];
   const scrollAreas = [];
+  const covered = [];
+  const modalOpen = [...document.querySelectorAll('dialog[open],[role="dialog"][aria-modal="true"]')]
+    .some(el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
   let hiddenOutside = 0;
   const ids = new Set();
   const duplicates = new Set();
@@ -52,6 +55,19 @@ function measure() {
     if (style.visibility !== 'visible') {
       if (rect.left < -1 || rect.right > root.clientWidth + 1) hiddenOutside++;
       continue;
+    }
+    if (!modalOpen && covered.length < 20 && rect.width >= 4 && rect.height >= 4 &&
+        el.matches('h1,h2,button,input,select,textarea,a[href],output,strong,dt,dd,time,[role="alert"],[role="status"],[data-review]') &&
+        !el.closest('dialog,[aria-hidden="true"]')) {
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      if (x >= 0 && x < innerWidth && y >= 0 && y < innerHeight) {
+        let layer = document.elementFromPoint(x, y);
+        if (layer && !el.contains(layer) && !layer.contains(el)) {
+          while (layer && !['sticky','fixed'].includes(getComputedStyle(layer).position)) layer = layer.parentElement;
+          if (layer && !layer.contains(el)) covered.push({ tag, top: Math.round(rect.top + scrollY), layer: layer.localName });
+        }
+      }
     }
     if (el.scrollWidth > el.clientWidth + 1 && ['auto', 'scroll'].includes(style.overflowX) && scrollAreas.length < 30) {
       scrollAreas.push({ tag, extra: el.scrollWidth - el.clientWidth, top: Math.round(rect.top + scrollY) });
@@ -94,7 +110,7 @@ function measure() {
     viewport: [root.clientWidth, innerHeight],
     document: [root.scrollWidth, root.scrollHeight],
     overflowPx: Math.max(0, root.scrollWidth - root.clientWidth),
-    outside, hiddenOutside, scrollAreas, clipped, splitWords, cellSpills, duplicateIds: [...duplicates],
+    outside, hiddenOutside, scrollAreas, clipped, splitWords, cellSpills, covered, duplicateIds: [...duplicates],
     brokenImages: [...document.images].filter(img => img.complete && !img.naturalWidth).length,
     pendingImages: [...document.images].filter(img => !img.complete).length,
     missingAlt: document.querySelectorAll('img:not([alt])').length,
@@ -147,6 +163,7 @@ async function scan(target, output, ready, review, action) {
       sizes.push([390, 844, 'dark'], [1280, 720, 'dark'], [320, 720, 'light', 200], [1024, 720, 'light', 200]);
     }
     const warnings = new Set();
+    const notes = new Set();
     for (const [width, height, colorScheme = 'light', font = 100] of sizes) {
       const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1,
         locale, colorScheme, reducedMotion: 'reduce' });
@@ -166,6 +183,12 @@ async function scan(target, output, ready, review, action) {
       const name = `${width}x${height}` + (colorScheme === 'dark' ? '-dark' : font === 200 ? '-large' : '');
       if (review) {
         const flag = text => warnings.add(`${name}: ${text}`);
+        for (const item of metrics.covered) flag(`Fixed or sticky ${item.layer} covers ${item.tag} at y=${item.top}px. Check price, field and action together.`);
+        metrics.headingTop = await page.evaluate(() => {
+          const heading = [...document.querySelectorAll('h1')].find(el => el.getClientRects().length && el.offsetWidth > 2);
+          return heading ? Math.round(heading.getBoundingClientRect().top) : null;
+        });
+        if (metrics.headingTop >= height && font === 100) notes.add(`${name}: Main heading starts below the screen. Is the subject clear before the choices?`);
         if (metrics.overflowPx) flag(`Page too wide by ${metrics.overflowPx}px. Inspect the widest child.`);
         if (metrics.brokenImages || metrics.missingAlt) flag('Inspect broken or unnamed images.');
         if (metrics.failedFonts) flag('Font load failed. Check the rendered type and fallback.');
@@ -180,8 +203,10 @@ async function scan(target, output, ready, review, action) {
           const control = page.locator(action);
           const box = await control.boundingBox({ timeout: 3000 });
           metrics.actionTop = box && Math.round(box.y);
-          if (!box || box.y < 0 || box.y + box.height > height || box.x < 0 || box.x + box.width > width) {
-            flag(`Main action not fully in view at y=${metrics.actionTop}. Check the path to this action.`);
+          if (!box || box.x < 0 || box.x + box.width > width) {
+            flag('Main action hidden or outside the horizontal viewport. Check the path to it.');
+          } else if (box.y < 0 || box.y + box.height > height) {
+            notes.add(`${name}: Action y=${metrics.actionTop}. Scrolling is fine. Keep the subject, price and inputs in order.`);
           } else {
             metrics.actionCovered = await control.evaluate(el => {
               const b = el.getBoundingClientRect();
@@ -211,7 +236,8 @@ async function scan(target, output, ready, review, action) {
           await page.setViewportSize({ width: next, height });
           await settle(page);
           const after = await page.evaluate(measure);
-          report.resize.push({ width: next, overflowPx: after.overflowPx, splitWords: after.splitWords });
+          report.resize.push({ width: next, overflowPx: after.overflowPx, splitWords: after.splitWords, covered: after.covered });
+          if (after.covered.length) warnings.add(`Live resize to ${next}px: check fixed layers over ${after.covered[0].tag}.`);
           if (after.overflowPx || after.splitWords.length) {
             warnings.add(`Live resize to ${next}px: ${after.overflowPx}px extra width, ${after.splitWords.length} split words. Compare with a fresh load.`);
           }
@@ -224,6 +250,8 @@ async function scan(target, output, ready, review, action) {
       await page.close();
     }
     if (review) {
+      report.notes = [...notes];
+      for (const note of notes) console.log(`Visual check: ${note}`);
       report.warnings = [...warnings];
       if (warnings.size) {
         console.warn('REVIEW REQUIRED. Inspect each warning, fix confirmed issues and repeat the same run.');

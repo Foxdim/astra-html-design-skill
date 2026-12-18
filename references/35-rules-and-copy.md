@@ -49,6 +49,8 @@ Example: room A and engineer 7 are busy 09:30 to 12:00. Room B with engineer 7 a
 
 ## Edit the language like product data
 
+**Read from both directions.** For every advertised option, find its actual control and reproduce its price. For every control, check the price, units, restrictions and confirmation. An advertised student ticket at 75 with only 120 and 180 available needs a real selection or a clear eligibility or sales-channel explanation. Do not promise unavailable prices. Derive the weekday, date and review text from one record. For a date-only calendar label, `new Intl.DateTimeFormat('tr-TR', { weekday: 'long', timeZone: 'UTC' }).format(new Date('2027-03-14T00:00:00Z'))` gives `Pazar`, not Saturday. For a timed event, use the venue's time zone. Confirm the labels against a calendar independently. Do not reuse the same hard-coded copy as your expected result.
+
 - Read the full rendered path in the product's language. Use one name for each object. Keep one unit and one price format. Check all variants and plural forms. Use native terms for the domain. Do not translate proper names or invent certifications. If you cannot verify a claim, remove it or label the uncertainty.
 - Replace vague praise with verifiable details: “Hand-finished excellence” becomes “Hand-thrown stoneware, 320 ml” only when those facts are known. A size in meters above sea level describes elevation, not competition. Check local characters, including dotted and dotless I, accents and currency marks, in the chosen font.
 - Avoid layout-dependent directions. “See the total on the right” fails when the summary stacks. Use “Total includes cleaning” if true. “Invalid entry” becomes “Choose 1 to 3 guests.” “Success” becomes “14:00 class updated to 4 of 6 places.”
