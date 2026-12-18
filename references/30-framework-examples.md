@@ -9,7 +9,7 @@
 | [Tailwind 4](../examples/frameworks/tailwind-4/index.html) | [CSS input](../examples/frameworks/tailwind-4/input.css) | Register sources and colors in CSS. |
 | [Bootstrap 5.3](../examples/frameworks/bootstrap/index.html) | [Local theme](../examples/frameworks/bootstrap/theme.css) | Use the grid, spacing helpers, and local button variables. |
 
-The [illustration](../examples/frameworks/print.svg), [form behavior](../examples/frameworks/session.js), [theme script](../examples/frameworks/appearance.js), and [palette and picker](../examples/frameworks/appearance.css) are shared. Read [31 Themes](31-themes.md) to learn how to connect the System, Light, and Dark buttons. Read the HTML before the generated CSS. The generated files are included for offline use. They are not files to edit by hand.
+The [illustration](../examples/frameworks/print.svg), [form behavior](../examples/frameworks/session.js), [theme script](../examples/frameworks/appearance.js), and [palette and picker](../examples/frameworks/appearance.css) are shared across these four static benchmark pages. **Note:** This benchmark fixture uses a 3-radio picker solely for automated regression testing (`scripts/test-themes.cjs`); when building new interfaces, follow [31 Themes](31-themes.md) to use automatic device detection with a **single theme-adaptive toggle control** (no visible "System" button unless explicitly requested). Read the HTML before the generated CSS. The generated files are included for offline use. They are not files to edit by hand.
 
 ### Reference pictures
 

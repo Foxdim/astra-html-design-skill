@@ -10,7 +10,7 @@ From the skill directory use a trusted, standalone sample. Inspect the chosen op
 node scripts/check-dialog.cjs "$PWD/examples/atelier/desk.html" new-edit-check '#classes li:nth-child(2) button' 'dialog'
 ```
 
-Replace both selectors. Use a fresh private folder. The opener and modal must each match one element. For an app that needs a local server or setup, run your own Playwright test with safe fixtures. Use `inspect(page, opener, dialog, axePath(), screenshotPath)` from `check-dialog.cjs` after importing `axePath` from `capture.cjs`. Check its returned `warnings`. For non-modal sidebars, skip focus trapping and test the intended navigation instead.
+Replace both selectors. Use a fresh private folder. The opener and modal must each match one element. For an app that needs a local server or setup, run your own Playwright test with safe fixtures. Use `inspect(page, opener, dialog, axePath(), screenshotPath)` from `check-dialog.cjs` after importing `axePath` from `capture.cjs`. Check its returned `warnings`. For permanent non-modal sidebars, skip focus trapping and test the intended navigation instead; for an off-canvas mobile drawer with a backdrop, test `inert` while closed, focus containment while open, and focus return to the menu button on Escape.
 
 The command takes six screenshots: 390 px in both themes, 1280 dark, 667 x 320 light, and large root text at 320 light and 1024 dark. It checks local widths, panel bounds, initial focus, a short Tab sequence and the original selector after Escape. If available, axe checks the open state too. `bodyFocus` can mean browser chrome took focus. Confirm the next Tab returns inside. A small sample of key presses cannot prove a complete focus loop.
 

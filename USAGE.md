@@ -1,4 +1,4 @@
-# Astra HTML Design v2.4.1: setup and use
+# Astra HTML Design v2.6.0: setup and use
 
 **Start with [SKILL.md](SKILL.md).** This is a set of instructions, examples, and tools. It does not train a model or give it new permissions. A text-only model cannot see a PNG just because it has this skill. All guides work offline. Browser automation is optional.
 
@@ -30,7 +30,7 @@
 | Theme or integration | [27 Customize](references/27-framework-customization.md) or [28 Integrate](references/28-framework-integration.md) |
 | Styles missing or in conflict | [29 Debugging](references/29-framework-debugging.md) |
 | Compare plain CSS, Tailwind 3, Tailwind 4, and Bootstrap 5 | [30 Working examples](references/30-framework-examples.md) |
-| System, Light, and Dark buttons | [31 Themes](references/31-themes.md), then the relevant CSS guide |
+| Automatic device theme and single adaptive toggle | [31 Themes](references/31-themes.md), then the relevant CSS guide |
 
 ## Example prompts
 
@@ -97,8 +97,8 @@ and one way to test it. Do not edit files.
 | Reset | Global rules that change browser defaults | Check the impact on plain headings, inputs, and lists. |
 | Source scanning | How Tailwind finds which classes to generate | Put complete class names in files the compiler reads. |
 | Plugin | Code that adds behavior to a tool or component | Check which version loads it. Avoid starting it twice. |
-| Theme preference | What the user chose: System, Light, or Dark | Keep System selected while the device changes. |
-| Resolved theme | The actual light or dark colors | Use this value for the page, controls, and framework selector. |
+| Theme override | Optional saved `light` or `dark` choice (`null` on first visit) | Keep storage empty on first visit so OS changes apply automatically. |
+| Resolved theme | The actual light or dark colors | Use this value for the page, controls, inline SVG charts, and framework selector. |
 
 If the model gets stuck, give it one small instruction: “Find the first failing step. Tell me what you observed. Pick one test that can prove your guess wrong. Run that test if you have the tool.”
 
@@ -138,7 +138,7 @@ The last command is only an example. It needs an approved local site already run
 
 ### How to use the four framework examples
 
-The four workshop pages now have a keyboard-friendly theme picker. Start with [the plain CSS example](examples/frameworks/plain/index.html). Select Dark, Light, then System. The manual choice is stored under `astra.workshop.appearance` if storage works. System removes the override. A browser may handle storage differently for `file:` URLs. To test between tabs, use the same HTTP origin. The package does not change the host application's theme.
+The four static benchmark pages include a 3-radio fixture used strictly to test multi-framework parity in `scripts/test-themes.cjs` (new user interfaces should follow [31 Themes](references/31-themes.md) and build a single theme-adaptive toggle with silent OS detection). Start with [the plain CSS example](examples/frameworks/plain/index.html). Select Dark, Light, then System. The manual choice is stored under `astra.workshop.appearance` if storage works. System removes the override. A browser may handle storage differently for `file:` URLs. To test between tabs, use the same HTTP origin. The package does not change the host application's theme.
 
 The [theme test](scripts/test-themes.cjs) uses Playwright to serve only the demo files through intercepted browser requests. No server or public URL is needed. It checks the initial choice, device changes, manual overrides, reload, keyboard controls, two tabs, unavailable storage, invalid data, and CSS with JavaScript off. The optional output folder receives dark screenshots. A browser simulation does not replace testing on a real phone.
 
@@ -189,7 +189,7 @@ The atelier test checks the two directions at seven size and theme settings. It 
 
 ### What does `capture.cjs` do?
 
-**For a page you built, use review mode first.** Run from this skill folder. Replace the path and selectors with your own. Use a new private folder for each run. For optional accessibility checks, make `axe-core` available next to Playwright in the approved tool environment. Do not change project dependencies for a scan. Set `ASTRA_LOCALE` to a browser locale such as `tr-TR` to override `en-US` for capture and dialog checks.
+**For a page you built, use review mode first.** Run from this skill folder. Replace the path and selectors with your own. Use a new private folder for each run. For optional accessibility checks, make `axe-core` available next to Playwright in the approved tool environment. Do not change project dependencies for a scan. Set `ASTRA_LOCALE` to a BCP 47 browser locale tag such as `de-DE` to override `en-US` for capture and dialog checks.
 
 ```sh
 node scripts/capture.cjs --review /absolute/path/index.html new-review 'main' '#add-btn'
@@ -215,7 +215,8 @@ It opens a fresh Chromium page at each size: 320 x 720, 390 x 844, 768 x 1024, 1
 | `viewport`, `document`, `overflowPx` | Visible size, scroll size, and extra page width. Zero does not mean all content is visible. |
 | `outside`, `clipped` | Up to 30 possible issues per group. A closed menu, scrollable table, or decoration may be intentional. These lists do not find every clip. |
 | `splitWords` | Up to 30 possible breaks inside short Latin words, numbers, or times in common labels, headings, and controls. Use the tag and vertical position to find each one. The report stores lengths and line counts, not the words. It skips text nodes over 120 characters. Intentional hyphenation, vertical writing, or mixed fonts can produce false alarms. Check the picture or the live text before editing. |
-| `duplicateIds`, `missingAlt` | Repeated IDs in the body and images without an `alt` attribute. This does not check the quality of alternative text. |
+| `duplicateIds`, `missingAlt`, `missingAnchors` | Repeated IDs in the body, images without an `alt` attribute, and broken in-page `#anchor` links. This does not check the quality of alternative text. |
+| `offscreenFocusable`, `unnamedControls`, `brokenTabs`, `unpinnedSidebars`, `nonAsciiCode` | Visible focusable controls off-screen (e.g. a drawer missing `inert`), links/buttons with no accessible name, `role="tab"` with no `tabpanel`, tall non-sticky desktop sidebars, and non-ASCII identifiers or comments. |
 | `brokenImages`, `pendingImages`, `failedFonts` | State when measured. Lazy images may still be waiting. CSS background images are not counted. |
 | `errors` | Counts for page errors, console errors, HTTP errors, and failed requests. One problem can appear in more than one count. |
 

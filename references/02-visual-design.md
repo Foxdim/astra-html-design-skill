@@ -29,10 +29,10 @@ Start values assume a default 16 px root size; the project's scale and the font'
 `ch` depends on the width of the zero glyph, it is not the real character count. When you change the font, re-test heading wrap, card height, number column, and button width. Sizing type only with `vw` can neutralize zoom. `clamp` is not an automatic guarantee either. Scale the text to 200%; if things overlap, fix the upper bound or the layout.
 
 - Build hierarchy first inside one family with size, weight, and spacing. Move to a second family only if you give it a genuinely new role. Do not trust the browser to fake a weight that failed to load. Check the glyph source used via DevTools > Rendered Fonts.
-- Test string: `İğdır, Şişli, Çeşme, ığüşöç İĞÜŞÖÇ, ₺1.234,56, 0O 1Il, gjpqy`. Check the dots and accents above letters. Check the tails of letters like g and y. Do not let `overflow:hidden` cut off the top or bottom of letters.
+- Test string: `0O 1Il, gjpqy, Éclair, Zürich, Kraków, Ångström, €1,234.56`. Check diacritics and accents above uppercase and lowercase letters. Check descenders on letters like `g`, `j`, `p`, `q`, and `y`. Do not let `overflow:hidden` or tight `line-height` clip ascenders or descenders.
 - In finance and time columns try `font-variant-numeric: tabular-nums`, align numbers to the last edge, keep units visible. If the font does not support it, measure. In long identifiers prefer distinguishable letters and digits.
 - For short headings `text-wrap: balance` and for paragraphs `pretty` can be used where supported. Fix the column measure and the text first. Do not place a manual `<br>` to break every device at the same spot outside a custom poster.
-- Set `lang` to match the content. For Turkish, use `toLocaleUpperCase('tr-TR')` when needed. Do not change the stored text. After increasing letter spacing, check that each word is still easy to read.
+- Set `lang` to match the content. Use locale-aware casing such as `toLocaleUpperCase(locale)` when needed instead of mutating stored text. After increasing letter spacing, check that each word is still easy to read.
 
 ## Define color by role
 
@@ -41,7 +41,7 @@ Sample palette: `background #f7f9fc`, `surface #ffffff`, `text #18243a`, `second
 1. Check the text on each background. Make it easy to read before you add an accent color.
 2. Separate action, selected state, warning, and data series. A selected item should also differ in text, icon, or shape. Do not give instructions with color alone or position alone.
 3. Compare default, hover, pressed, focus, selected, disabled, and error states on the real background. The focus ring must be visible on both surfaces and colored buttons. You may need `outline-offset` or a two-tone ring.
-4. For a new interface, design light and dark surfaces together. Do not invert the whole page. Set `color-scheme` for native controls. A manual choice wins until the user returns to System. Test images, charts, autofill, selection, and system high contrast. See [31 Themes](31-themes.md).
+4. For a new interface, design light and dark surfaces together. Do not invert the whole page. Set `color-scheme` for native controls. Follow the device automatically while no manual choice is saved; once toggled manually, preserve the user's chosen theme. Test images, inline SVG charts, autofill, selection, and system high contrast. See [31 Themes](31-themes.md).
 
 ### Measure contrast
 

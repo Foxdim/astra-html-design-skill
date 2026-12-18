@@ -4,6 +4,15 @@
 
 **Before design:** Choose the first thing to see, the fact to compare and the next action. If the subject sells the page, get a usable asset first. Do not draw a placeholder and call it finished. For a work tool, make the work itself the focus. See [33 Art direction](33-art-direction.md).
 
+**Non-negotiable code rules:**
+- Write **all** code identifiers (`id`, `class`, `name`, `data-*`, `#anchor` hashes, CSS variables, JS variables/functions/object keys, storage keys, comments) in **English**, even when the UI text is in another language.
+- Never render a 3-button `System / Light / Dark` bar by default: follow the device theme silently on first visit and build **one** theme-adaptive toggle control styled to fit the page ([31 Themes](31-themes.md)).
+- For an admin or dashboard sidebar: put an icon + label on every nav item, add a **top-right collapse-to-icon-rail button** on desktop, add a mobile menu drawer on narrow screens, and make sure every `#section` link exists ([12 Modern GUI](12-modern-gui.md)).
+- Sidebar must stay in view on desktop: `lg:sticky lg:top-0 lg:h-dvh`, never `lg:static`. Every nav link gets `aria-label` + `title` so rail mode keeps names.
+- Off-canvas drawer: `inert` while closed; while open, `inert` on the rest of the page; on close, focus returns to the menu button.
+- Search: `text.toLocaleLowerCase(locale)` on both sides, never plain `toLowerCase()`.
+- Filter chips over one list: `button` + `aria-pressed`. No `role="tab"` without real `tabpanel`s and arrow keys.
+
 **Keep this last step even if space is short:** Open the phone picture. Read a whole row or one product offer. Use the main action. Check a number yourself. Open the second record with large text. Try one bad value, one good value and cancel or undo. Check where focus went. Fix real failures. Run each case again. Check the other theme. See [32 Self-check](32-self-check.md) and [36 State checks](36-state-checks.md). Repeat on every page.
 
 ## Start with four short lines
@@ -33,7 +42,7 @@ These are working notes. Do not send long notes instead of completing the job. I
 | You have an existing app | Find the page and the files that create it. | You can name the source of the part you will change. |
 | The page uses a CSS framework | Check [24 Framework selection](24-framework-selection.md). Identify the version and the CSS this page loads. | You know which guide to use. If you cannot tell, do not change the build or install another framework. |
 | You need a new page | Write the main task. Pick one [recipe](21-design-recipes.md). | You know the order of content on a phone and a large screen. |
-| You are building a new page or adding themes | Read [31 Themes](31-themes.md). Start with the device theme. Use System, Light, and Dark buttons. | The selected mode and actual colors agree. System follows changes. Manual choices survive reload when storage works. |
+| You are building a new page or adding themes | Read [31 Themes](31-themes.md). Follow the device automatically on first visit. Build one theme-adaptive toggle button (no System button unless requested). | Initial load matches OS without saving to storage. Clicking the single toggle updates colors, `color-scheme`, icon/thumb, and inline SVG charts, and survives reload. |
 | You have a picture to match | Read [07 Screenshots](07-screenshots.md). List visible facts. | You know the main edges and what the picture cannot show. |
 | A control does not work | Repeat the failure. Read [08 Debugging](08-debugging.md). | You have one cause to test. |
 | The page works but looks wrong | Pick one issue from [19 Visual polish](19-visual-polish.md). | You can say what should visibly improve. |

@@ -71,6 +71,7 @@ Use the project's build script instead of the CLI if Vite already handles the en
 3. Use the existing scale. Prefer `gap-4` to `gap-[16px]` when they mean the same thing. A special aspect ratio or a precise reference measurement may justify one custom value. If it repeats, name it in the theme or component.
 4. Group classes by job: layout, size, spacing, text, surface, state. Split repeated markup into one component before copying long class lists. Do not create a new helper for every short list.
 5. Test the real states. Use CSS for hover and focus. Use native `checked`, `disabled`, or an accurate ARIA state for behavior. A color class does not make a control unavailable.
+6. App shell sidebar: `fixed inset-y-0 left-0 -translate-x-full lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0`, with `min-h-0 flex-1 overflow-y-auto` on the `nav` and `shrink-0` on the footer. Do not use `lg:static`: inside a `min-h-screen flex` row it grows to the page height and the footer leaves the screen. `-translate-x-full` hides visually only; add `inert` while the drawer is closed on small screens. Use `aria-pressed:` (v3.2+/v4) variants for filter chips and `aria-[current=page]:` for the active link.
 
 ```html
 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -85,7 +86,7 @@ Use the project's build script instead of the CLI if Vite already handles the en
 </div>
 ```
 
-Place the group inside a `fieldset` with a `legend`. If the project changes the dark theme with a class, follow that selector. In v3.4.1+ a config can use `darkMode: 'selector'`; older v3 projects often use `'class'`. In v4 a CSS rule such as `@custom-variant dark (&:where(.dark, .dark *));` can replace the default system preference. Do not change the theme trigger just for one view.
+Place the group inside a `fieldset` with a `legend`. If the project changes the dark theme with an attribute or class, use that exact selector everywhere. In v3.4.1+ a config can use `darkMode: ['selector', '[data-theme="dark"]']` (older v3 projects often use `'class'`). In v4 a CSS rule such as `@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));` (or `.dark`) replaces the default media preference. **Never mix selectors:** if `<html>` sets `data-theme="dark"` without adding a `.dark` class, custom CSS rules must also use `[data-theme="dark"]`, never `.dark .my-component`. Do not change an existing app's theme trigger just for one view.
 
 ## D. Make classes visible to the compiler
 

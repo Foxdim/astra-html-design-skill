@@ -1,11 +1,11 @@
 ---
 name: astra-html-design
-description: "Design, build, review, and fix web interfaces with HTML, CSS, JavaScript, Tailwind CSS v3/v4, or Bootstrap 5. Use for modern GUIs, dashboards, light and dark mode, device theme detection, theme buttons, responsive layouts, visual polish, accessibility, Laravel Blade, Livewire, Vue, React, Vite, screenshot review, and browser testing. Plain English steps and working examples."
+description: "Design, build, review, and fix web interfaces with HTML, CSS, JavaScript, Tailwind CSS v3/v4, or Bootstrap 5. Use for modern GUIs, dashboards, collapsible icon-rail sidebars, light and dark mode, automatic device theme detection, single adaptive theme toggles, responsive layouts, visual polish, accessibility, Laravel Blade, Livewire, Vue, React, Vite, screenshot review, and browser testing. Plain English steps and working examples."
 metadata:
-  version: "2.4.1"
+  version: "2.6.0"
 ---
 
-# Astra HTML Design v2.4.1
+# Astra HTML Design v2.6.0
 
 Help a person finish a task. Make the page easy to read, easy to use, and right for its subject. A good first screenshot is not enough.
 
@@ -28,11 +28,23 @@ Help a person finish a task. Make the page easy to read, easy to use, and right 
 4. **Test the page after it changes.** For each safe local dialog use [36 State checks](references/36-state-checks.md) and `node scripts/check-dialog.cjs /absolute/path/index.html new-dialog-folder '#open' '#dialog'`. Also try an error, save, cancel, delete or undo as applicable. Verify the actual record, visible feedback, next focus and total. Check the open panel itself at 320 px with large text. Never run actions on real records.
 5. If the result is weak, fix the largest cause first. Repeat the failing case and a nearby case. Compare the new picture at the same size. Do not silence the test. Report confirmed results, remaining failures and missing checks separately. Do not give yourself an unsupported quality score.
 
-**Start here.** Read only the guide for the step you are doing. All links are relative to this file. The guides are not commands to edit every part of a project. Follow the user's request, the project rules, and the limits of your tools. Use the user's language for your reply. Keep the product's language in the UI unless the user asks to change it.
+**Start here.** Read only the guide for the step you are doing. All links are relative to this file. The guides are not commands to edit every part of a project. Follow the user's request, the project rules, and the limits of your tools. Keep the existing product's UI language in visible text unless the user asks for another UI language.
+
+**English-only code identifiers:** Always write HTML `id`, `class`, `name`, `data-*` attributes, anchor targets (`#main`, `#issues`, `#issue-detail` — never localized or non-English identifiers), CSS custom properties, JavaScript/TypeScript variables, function names, object keys, `localStorage` keys, file names, and code comments in standard ASCII English. Only human-facing UI text (headings, labels, button text, placeholders, table headers, `alt`, `aria-label`, `<title>`) and `<html lang="...">` use the interface language. Preserve non-English form `name` or route slugs only when an existing backend contract requires them.
 
 **Short on space?** Use [23 Small steps](references/23-weak-model-protocol.md). Work on one task. Keep one test for success. If a file is missing, follow the steps here. Do not guess what the missing file says.
 
-**Theme default for new interfaces:** Build light and dark colors. On the first visit, follow the device. Give users visible, keyboard-friendly **System / Light / Dark** buttons in their language. Remember an explicit choice. In System mode, follow live device changes. Apply the theme before the first paint. Read [31 Themes and buttons](references/31-themes.md). This rule applies to plain CSS, Tailwind, and Bootstrap. Respect an explicit single-theme brief. In an existing app, reuse its theme controls and storage policy. Do not add another switch to a component or an unrelated fix.
+**Theme default for new interfaces:** Build light and dark palettes. On the first visit (when no manual choice is saved), silently detect `prefers-color-scheme` and apply it before the first paint (`<head>` inline script + `color-scheme`). **Do not show a "System" text button** and never save the auto-detected theme as a manual override; while no override is saved, follow live device theme changes automatically. Give users **one** visible, keyboard-friendly theme toggle control that switches between `light` and `dark`, updates its icon/indicator and surface colors, and saves only explicit `light` or `dark` choices. **Adapt the toggle's shape and style to the interface** (for example: a morphing icon button, an oval pill switch with a sliding thumb, a crisp rectangular switch, or a compact sidebar mode chip — do not clone the exact same toggle style onto every page). Build a 3-option picker only if the user or existing app explicitly requests one. Read [31 Themes and toggles](references/31-themes.md). Respect an explicit single-theme brief or an existing app's theme controls.
+
+**Admin and dashboard navigation default:** When building an admin panel or multi-section dashboard with a desktop sidebar, pair every navigation item with a clear icon and text label, place a **collapse-to-icon-mode button at the top-right of the sidebar** so users can toggle between the full labeled sidebar and a compact icon rail (with accessible names/tooltips and smooth main-workspace expansion without dead padding gaps), and provide a real mobile drawer/menu on narrow screens. Never hide the sidebar on mobile without a menu trigger, and never add `#anchor` links without matching target sections. See [12 Modern GUI](references/12-modern-gui.md) and [17 Dashboards](references/17-dashboard-design.md).
+
+**Sidebar and filter checklist (repeated failures in test runs):**
+1. Desktop sidebar is `lg:sticky lg:top-0 lg:h-dvh` (or fixed with an offset), nav scrolls inside, footer is `shrink-0`. Never `lg:static` in a page-scrolling shell: the theme toggle ends up far below the first screen.
+2. Every nav link keeps a name in rail mode: static `aria-label` + `title`, or an `sr-only` label. Hiding the only text span with `hidden` leaves unnamed links.
+3. Closed off-canvas drawer is `inert` (no Tab stops off screen). Open drawer makes the rest of the page `inert`, focuses the first link, and Escape/backdrop/link close returns focus to the menu button.
+4. Client-side search folds both query and data with `toLocaleLowerCase(document.documentElement.lang)`, never plain `toLowerCase()`.
+5. Status chips that filter one list are `button[aria-pressed]` in a labeled group. Use `tablist`/`tab` only with real `tabpanel`s, `aria-controls`, roving `tabindex`, and arrow keys.
+6. Code comments are English like every other identifier.
 
 ## 1. Pick one task
 
@@ -75,7 +87,7 @@ Help a person finish a task. Make the page easy to read, easy to use, and right 
 | Blade, Livewire, Vue, React, or Vite | [28 Integration](references/28-framework-integration.md) |
 | A missing class, wrong style, or production-only bug | [29 Debugging](references/29-framework-debugging.md) |
 | Compare the same UI in four implementations | [30 Working examples](references/30-framework-examples.md) |
-| Device theme, dark mode, light mode, theme buttons, or saved preference | [31 Themes and buttons](references/31-themes.md) |
+| Device theme, dark mode, light mode, single theme toggle, or saved preference | [31 Themes and toggles](references/31-themes.md) |
 
 ## 2. Define success before changing code
 

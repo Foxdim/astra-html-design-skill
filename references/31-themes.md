@@ -1,101 +1,215 @@
-# 31. Follow the device and let the user choose
+# 31. Automatic device theme and single adaptive toggle
 
-**Default for a new interface:** Support light and dark colors. Start in **System** mode. Add one visible group of theme buttons. Use the product's language. For a Turkish interface the labels are **Sistem, Açık, Koyu**. Do not ask the user to choose before they can use the page.
+**Default for a new interface:** Support light and dark palettes. On the first visit, automatically follow the device's `prefers-color-scheme` without showing a "System" label or asking the user to pick first. Provide **one** visible, keyboard-friendly theme toggle control that flips between `light` and `dark`, swaps its icon/state and colors on click, and adapts its shape and style to the design of the page.
 
-Keep the existing app's theme owner, saved values, and privacy rules. If the user explicitly asks for one theme, follow the request. Do not add global controls to a small component, a faithful screenshot copy, or an unrelated fix.
+Keep an existing app's theme owner, storage key, and privacy rules. If the user explicitly asks for a single-theme design, follow that request. Only build a 3-way (`System / Light / Dark`) selector if the user explicitly asks for a visible System option or in a dedicated preferences screen. Do not add global theme controls to an isolated widget, a faithful screenshot match, or an unrelated bug fix.
 
-## 1. Keep two values separate
+## 1. Automatic device baseline + manual override
 
-- **Preference** is what the user chose: `system`, `light`, or `dark`. This controls the selected button.
-- **Resolved theme** is what the page displays: `light` or `dark`. This controls colors and native fields.
+Keep saved override state separate from the active resolved theme:
 
-| Saved choice | Device now | Selected button | Visible theme | When the device changes |
+- **Saved override** in `localStorage`: `'light'`, `'dark'`, or **absent** (`null`).
+- **Resolved theme** on `<html>`: always `'light'` or `'dark'`. This drives CSS colors, icons, and native controls.
+
+| Saved override | Device now | Active `data-theme` | When device changes live | When user clicks the toggle |
 |---|---|---|---|---|
-| Missing, invalid, or System | Light | System | Light | Follow it |
-| Missing, invalid, or System | Dark | System | Dark | Follow it |
-| Light | Dark | Light | Light | Stay light |
-| Dark | Light | Dark | Dark | Stay dark |
+| None / invalid (first visit) | Light | `light` | Switches automatically to `dark` | Switches to `dark` and saves `'dark'` |
+| None / invalid (first visit) | Dark | `dark` | Switches automatically to `light` | Switches to `light` and saves `'light'` |
+| `'light'` | Light or Dark | `light` | Stays `light` | Switches to `dark` and saves `'dark'` |
+| `'dark'` | Light or Dark | `dark` | Stays `dark` | Switches to `light` and saves `'light'` |
 
-**Never save the detected color as a manual choice.** A visitor who first opens the page at night may want light colors in the morning. When the user chooses System again, remove only the theme override or use the project's explicit System value. Recompute the current color immediately. Do not wait for another system change.
+**Never write the auto-detected device theme into `localStorage` on page load.** Keeping storage empty until the user actually clicks the toggle ensures first-time and automatic visitors follow live day/night OS changes seamlessly without needing a third "System" button.
 
-## 2. Apply the result early
+## 2. Resolve before first paint (Zero FOUC)
 
-1. Look for an existing script in the layout head, a theme provider, a server cookie, a settings store, and consent rules. Do not create two sources of truth.
-2. Put `<meta name="color-scheme" content="light dark">` early in the head. It helps the browser choose its own colors. It does not style your page or read saved choices.
-3. Resolve the preference before the page draws its content. Use server-rendered values if the server knows the user's choice. Otherwise use a small trusted script in the head before the styles and body. Do not wait for `DOMContentLoaded`, a framework effect, or a delayed API call to set the initial theme.
-4. Read `matchMedia('(prefers-color-scheme: dark)')`. If the query is unavailable, use light as the fallback unless the product defines another default. Do not guess from location, device model, or clock time.
-5. Put the resolved value on the root element. Set the matching CSS `color-scheme` for the browser's form fields and scrollbars. When the preference is System, listen for a media query `change` and apply the new color without a reload.
-
-The [working theme script](../examples/frameworks/appearance.js) runs once in the head. It sets the color first. It connects the buttons when the HTML exists. The [shared CSS](../examples/frameworks/appearance.css) covers the colors and the switch. Use a short approved inline script with a nonce or hash if the project needs it. An external blocking file can delay the first render. Do not disable a content security policy just to insert a script.
-
-## 3. Build the buttons
-
-Use a native radio group styled as three adjacent buttons. It represents one choice out of three. A **monitor**, **sun**, and **moon** can help, but keep visible text. The selected marker must not rely on hue alone. Use a clear shape or border, a checked state, and a separate focus outline. A hover effect is not a selected state.
+1. Check for an existing head script, theme provider, server cookie, or settings store first. Do not create two competing theme scripts.
+2. Put `<meta name="color-scheme" content="light dark">` early in `<head>`.
+3. Run a small synchronous script in `<head>` **before** stylesheets and `<body>` so the first frame paints with the right palette. Never wait for `DOMContentLoaded` or a delayed bundle to set the initial theme.
+4. Set **both** `root.dataset.theme = resolved` **and** `root.style.colorScheme = resolved` (plus `root.dataset.bsTheme = resolved` on Bootstrap 5.3+, or `root.classList.toggle('dark', resolved === 'dark')` if the project uses `.dark`). Setting `style.colorScheme` keeps native scrollbars, inputs, and date pickers aligned after manual toggles.
+5. Listen to `matchMedia('(prefers-color-scheme: dark)')` `change` events and re-apply whenever no manual override is saved. Listen to `window` `storage` events so open tabs stay synchronized.
 
 ```html
-<fieldset class="theme-picker">
-  <legend>Theme</legend>
-  <label><input type="radio" name="appearance" value="system" checked><span>System</span></label>
-  <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
-  <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>
-</fieldset>
+<!-- Place in <head> before CSS -->
+<meta name="color-scheme" content="light dark">
+<script>
+(() => {
+  const KEY = 'app-theme';
+  const root = document.documentElement;
+  const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+
+  function getSaved() {
+    try {
+      const value = localStorage.getItem(KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function resolveTheme(saved) {
+    return saved || (media?.matches ? 'dark' : 'light');
+  }
+
+  function applyTheme(theme) {
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+    if (root.hasAttribute('data-bootstrap')) root.dataset.bsTheme = theme;
+  }
+
+  applyTheme(resolveTheme(getSaved()));
+
+  media?.addEventListener?.('change', () => {
+    if (!getSaved()) applyTheme(resolveTheme(null));
+  });
+
+  window.__theme = {
+    key: KEY,
+    current: () => root.dataset.theme === 'dark' ? 'dark' : 'light',
+    toggle() {
+      const next = this.current() === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(KEY, next); } catch {}
+      applyTheme(next);
+      return next;
+    }
+  };
+})();
+</script>
 ```
 
-Place the group in the header, account menu, or appearance settings. Keep it outside unrelated forms. Tab reaches the current choice. Arrow keys change it. Space selects the focused radio. Do not set `display:none` on the radios or add custom button roles to them. If you visually hide the radio circle, use `input:focus-visible + span` and `input:checked + span`. See the working CSS. Keep touch targets around 44 CSS pixels high. Wrap labels or stack choices when text gets large.
+Keep all identifiers, storage keys, attributes, and functions in English (`KEY`, `app-theme`, `data-theme-toggle`, `syncThemeToggle`). Only translate human-facing `aria-label` or visible tooltip/label text when the UI language requires it.
 
-If space is tight, a labeled native `select` with the three choices is a good alternative. If the product requires a single quick light/dark button, label it with the **next action**, such as “Switch to dark mode”. Provide a clear way back to System in the same menu or settings. Use `type="button"` for commands inside forms. Avoid an unlabeled icon that cycles through three unknown states.
+## 3. Style the single toggle to match the interface (Do not clone one button)
 
-## 4. Choose one framework adapter
+Modern interfaces use a **single toggle control** whose icon, color, and micro-state shift when pressed. **Do not stamp the exact same button onto every project.** Choose the form that fits the page's visual language and header/sidebar density:
 
-| Setup | Connect the resolved color | Avoid |
+| Interface character | Recommended toggle form | Visual behavior on click |
 |---|---|---|
-| Plain CSS | Use `html[data-theme="dark"]` or an existing class. Define colors by role. | A broad dark media query that also overrides manual Light. |
-| Tailwind 3.4.1+ | Use `darkMode: ['selector', '[data-theme="dark"]']` if using that root attribute. Older v3 projects may use `.dark` and `darkMode: 'class'`. | Leaving `dark:` tied to the device while the switch changes a different selector. |
-| Tailwind 4 | Use `@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));` for the same attribute. For `.dark` projects keep their existing selector. | Replacing the whole entry file or adding a v3 plugin just for themes. |
-| Bootstrap 5.3+ | Set `data-bs-theme="light"` or `"dark"` on `html`. Use theme-aware surfaces and local `--bs-*` variables. | `data-bs-theme="system"`, fixed `.bg-white`, or assuming `.btn-primary` follows every CSS variable change. |
-| Bootstrap 5.0 to 5.2 | Use scoped application colors and component rules for both themes. | Assuming a 5.3 attribute updates older CSS. |
+| Dense admin topbar, developer tool, or collapsed sidebar | **Morphing icon button** (square `rounded-lg`, soft `rounded-xl`, or circular `rounded-full` button) | Swaps or rotates sun ↔ moon icon; shifts button surface, border, and icon tint (e.g., warm amber tint in light, cool indigo/cyan tint in dark). |
+| SaaS dashboard, workspace header, or sidebar footer | **Sliding switch track** (`role="switch"`, oval pill `rounded-full` or crisp rectangular `rounded-md` track) | Thumb slides left ↔ right; track and thumb change surface color; sun and moon glyphs swap prominence inside the track or thumb. |
+| Editorial, luxury, brutalist, or brand-heavy shell | **Tactile mode chip** (pill or sharp-edged rectangular button matching the theme's border/radius rules) | Updates dynamic icon + accent indicator dot or short mode cue, shifting surface contrast to echo the active palette. |
 
-The examples share `data-theme` for the palette. Only the Bootstrap page also mirrors the resolved color to `data-bs-theme`. Both attributes come from one decision. In Tailwind, prefer a shared token when the same color role changes throughout the app. Use a `dark:` utility for a real exception. Keep all utility names complete so the compiler can see them.
+### Example A: Single morphing icon button (compact topbar or toolbar)
 
-If the site needs **only automatic mode**, CSS can follow the device without JS. A simple approach for older browsers is a light default, a dark media query for roots with no manual value, and a separate dark override. For modern browsers the following is a compact option:
-
-```css
-:root { color-scheme: light dark; }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
-body {
-  background: light-dark(#f4f2ed, #101827);
-  color: light-dark(#142842, #edf3fc);
-}
+```html
+<button
+  type="button"
+  id="theme-toggle"
+  data-theme-toggle
+  aria-label="Switch to dark theme"
+  class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-amber-600 shadow-2xs transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-sky-300 dark:hover:bg-slate-700"
+>
+  <!-- Shown when light theme is active -->
+  <svg data-theme-icon="light" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"/>
+    <path stroke-linecap="round" d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/>
+  </svg>
+  <!-- Shown when dark theme is active -->
+  <svg data-theme-icon="dark" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+  </svg>
+</button>
 ```
 
-Check `light-dark()` support against the target browsers. The examples use `light-dark()` with explicit fallback colors for older browsers. Without JavaScript the picker stays hidden. Modern browsers follow the device through CSS. Older browsers without both JavaScript and `light-dark()` use the light fallback. The browser's `prefers-color-scheme` still describes the device after a manual change. Do not leave responsive pictures, charts, or code highlights on a second, conflicting theme rule.
+### Example B: Oval or rectangular sliding switch (`role="switch"`)
 
-## 5. Remember choices safely
+Use `rounded-full` for an oval pill switch, or `rounded-lg` on both track and thumb for a crisp rectangular switch:
 
-- Reuse an existing account setting or approved storage key. For a standalone local demo, save only `light` or `dark` in a namespaced key. Remove that key for System. Do not use `localStorage.clear()`.
-- Validate stored values. Wrap reads, writes, and removal in `try/catch`. If storage is blocked or full, keep the current preference in memory. Do not claim it will survive reload. If writes fail, a previous saved value may still be present next time.
-- Honor the product's consent policy. A storage exception handler is not permission to store a value. Do not silently replace blocked storage with a tracking cookie.
-- Listen for `storage` changes from other tabs of the same origin. The tab that made the change must update itself; it will not receive its own event. Do not write the same setting back from the listener. Use `pageshow` when restoring a cached page. For a local file URL, storage behavior depends on the browser. Test persistence and cross-tab behavior on one HTTP origin.
-- Apply one setting to the whole page. Do not reset the theme on every route change. In React or Vue, match the server and first client render, connect one listener, and remove it when its owner unmounts. In Blade or Livewire, keep the initial script in the shared layout. Do not start another listener on every partial update.
+```html
+<button
+  type="button"
+  id="theme-switch"
+  data-theme-toggle
+  role="switch"
+  aria-checked="false"
+  aria-label="Dark theme"
+  class="group relative inline-flex h-9 w-16 shrink-0 cursor-pointer items-center rounded-full border border-slate-300 bg-amber-50/80 p-1 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none dark:border-slate-700 dark:bg-slate-800"
+>
+  <span class="pointer-events-none flex w-full items-center justify-between px-1.5 text-amber-500 dark:text-slate-500" aria-hidden="true">
+    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>
+    <svg class="h-3.5 w-3.5 text-slate-400 dark:text-sky-300" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+  </span>
+  <span
+    data-theme-thumb
+    class="pointer-events-none absolute left-1 h-7 w-7 rounded-full bg-white shadow-xs ring-1 ring-slate-900/5 transition-transform duration-200 dark:translate-x-7 dark:bg-slate-950 dark:ring-white/10"
+    aria-hidden="true"
+  ></span>
+</button>
+```
 
-## 6. Design both palettes
+### Wiring any `[data-theme-toggle]` control
 
-Compare the [light phone view](../examples/frameworks/narrow.png) with the [dark phone view](../examples/frameworks/narrow-dark.png). System stays selected. The artwork stays the same. The text on the main button changes from white to dark blue because the button itself becomes lighter.
+```js
+function syncThemeControls() {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  for (const btn of document.querySelectorAll('[data-theme-toggle]')) {
+    if (btn.getAttribute('role') === 'switch') {
+      btn.setAttribute('aria-checked', String(isDark));
+    } else {
+      btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    btn.querySelector('[data-theme-icon="light"]')?.classList.toggle('hidden', isDark);
+    btn.querySelector('[data-theme-icon="dark"]')?.classList.toggle('hidden', !isDark);
+  }
+}
 
-Pick colors for page, surface, text, secondary text, border, selection, focus, main action, text on the action, warning, and error. Never use a whole-page `filter: invert()`. Preserve real product photos and print colors. Check the brand mark, chart lines, code blocks, placeholders, native inputs, disabled options, error text, and open dialogs. Keep focus visible on both surfaces. Use system colors in forced-colors mode where needed.
+document.addEventListener('click', event => {
+  const btn = event.target.closest('[data-theme-toggle]');
+  if (!btn) return;
+  window.__theme.toggle();
+  syncThemeControls();
+});
 
-Do not animate the first load. For a manual change, immediate feedback is enough. If a transition helps, make it short, limit it to color properties, and respect reduced motion. Avoid `transition: all` on the page. A theme change must not reset form values, move focus, submit a form, or change the layout.
+window.addEventListener('storage', event => {
+  if (event.key === window.__theme.key || event.key === null) {
+    const saved = event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : null;
+    const next = saved || (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = next;
+    document.documentElement.style.colorScheme = next;
+    syncThemeControls();
+  }
+});
+
+window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change', syncThemeControls);
+syncThemeControls();
+```
+
+Keep the hit area comfortable (at least 36–44 CSS pixels), use `type="button"` so it never submits a surrounding form, and make `:focus-visible` unmistakable in both palettes.
+
+## 4. Choose one consistent framework selector (Avoid mixed-selector bugs)
+
+| Setup | Connect the resolved theme | Critical trap to avoid |
+|---|---|---|
+| Plain CSS | Use `html[data-theme="dark"]` (or `light-dark()` with `color-scheme` on `html[data-theme]`). | Writing `@media (prefers-color-scheme: dark)` rules that override manual `light` mode. |
+| Tailwind 4 | `@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));` | **Never mix `[data-theme="dark"]` in `@custom-variant` with `.dark .my-class` in custom CSS!** If `<html>` uses `data-theme="dark"`, custom CSS rules must also target `[data-theme="dark"]`, not `.dark`. |
+| Tailwind 3.4.1+ | `darkMode: ['selector', '[data-theme="dark"]']` (or `darkMode: 'class'` if the project toggles `.dark` on `<html>`). | Toggling `data-theme` in JS while Tailwind `dark:` watches `.dark` (or vice versa). |
+| Bootstrap 5.3+ | Mirror the resolved `'light'` or `'dark'` value to `data-bs-theme` on `<html>`. | Setting `data-bs-theme="system"` (unsupported), hardcoding `.bg-white`, or forgetting custom button variables. |
+
+### Inline SVG charts and graphics must follow `data-theme`, not OS media queries
+
+**Never embed theme-dependent charts or diagrams as `<img src="chart.svg">` with `@media (prefers-color-scheme: dark)` inside the SVG file.** External `<img>` documents are isolated from `html[data-theme]`—when a visitor toggles Light/Dark on the page, an `<img src="chart.svg">` stays stuck in the OS theme and clashes with the card surface!
+
+- Use **inline `<svg>`** with `currentColor`, Tailwind `stroke-*` / `fill-*` / `dark:*` classes, or CSS custom properties (`var(--chart-line)`, `var(--chart-grid)`) so every chart line, axis label, and grid updates immediately when the toggle is clicked.
+- Preserve real product photos and artwork colors; never apply `filter: invert()` to the page or media.
+
+## 5. Design both palettes intentionally
+
+Pick colors by semantic role: page canvas, primary surface, elevated surface, primary text, muted text, border, selection, focus ring, primary action, text on action, success, warning, and danger.
+
+- Check contrast on both surfaces (4.5:1 for normal text, 3:1 for large text and essential control/chart boundaries). An accent color that works as a light-mode button fill often fails as dark-mode text; define separate light and dark shades.
+- Do not animate initial page load. On manual toggle, instant color switching or a short (120–180 ms) color/transform transition on the toggle thumb/icon (respecting `prefers-reduced-motion`) is crisp and responsive. Avoid `transition: all` on broad layout containers. A theme toggle must never reset form inputs, lose selection, or shift layout geometry.
+
+## 6. When a 3-way selector is still appropriate
+
+Only use a 3-option (`System / Light / Dark`) radio group or `<select>` when:
+1. The user's prompt or existing product design explicitly asks for a visible System option, or
+2. You are building a dedicated Account / Appearance Settings screen where resetting to OS sync is a distinct requirement.
+
+(Note: The static offline benchmark pages in `examples/frameworks/` use `appearance.js` and a `.theme-picker` radio group solely as an automated multi-framework regression fixture for `scripts/test-themes.cjs`. Do **not** copy that 3-button fieldset into new pages.)
 
 ## 7. Test before reporting success
 
-1. Open a clean page with the browser set to dark. Check the root before the body loads. Confirm dark colors and **System** selected. Repeat with light.
-2. While System is selected, switch the device preference. Confirm the surface and native controls change but the selected button stays System.
-3. Choose Light on a dark device. Reload. Change device colors twice. Light must stay selected. Repeat for Dark on a light device.
-4. Choose System. Verify that the manual value is gone. Check the current system color immediately and after reload. Open a second tab on the same origin. Change the preference in either tab.
-5. Test keyboard selection, visible focus, 320px width, large text, no JavaScript, invalid stored data, and blocked storage. Compare a real control and actual colors, not only the root attribute.
-6. Verify the initial drawing under slow loading with a browser filmstrip or recording if available. An early DOM check can prove the script ran before the body. A final screenshot alone cannot prove there was no flash.
-
-**If a test click times out:** Find the actual input. In the workshop the radio covers the text so the whole option is clickable. A test that targets the inner `span` can report an intercepted click. Use `page.getByRole('radio', { name: 'Dark' }).click()` and check the result. Do not force the click or remove the larger target to make the test pass.
-
-See [30 Examples](30-framework-examples.md) and [the browser test](../scripts/test-themes.cjs). Report which conditions you ran. A browser's emulated device preference is not a test on a physical device.
+1. **First visit (empty storage):** Open with emulated dark OS preference (`localStorage` empty). Confirm dark palette before body paint, `localStorage.getItem(KEY) === null`, and toggle icon/state showing dark mode active. Switch emulated OS preference to light live; confirm the page switches to light automatically.
+2. **Single toggle click:** Click the toggle once. Confirm the palette, `color-scheme`, toggle icon/thumb, and inline SVG charts all switch immediately, and `localStorage` now stores `'dark'` or `'light'`.
+3. **Persistence & OS immunity:** Reload the page. Change the emulated OS preference twice. Confirm the user's manual choice remains active without flashing.
+4. **Cross-tab & blocked storage:** Test toggling in a second tab on the same HTTP origin. Test with `localStorage` blocked (the toggle must still switch themes cleanly in memory without throwing uncaught errors) and with an invalid stored string (must fall back to the device theme).
+5. **Keyboard & contrast:** Reach the toggle via `Tab`, activate with `Enter` or `Space`, verify a clear `:focus-visible` ring in both themes, and verify text/chart contrast in both light and dark views.

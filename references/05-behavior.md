@@ -15,6 +15,8 @@ Before you write any click handler, fill in this line: `start | event | precondi
 
 ### Single source of truth
 
+**Keep all code identifiers in English:** Write JavaScript variables, function names, object keys, custom event names, `data-*` hooks, `localStorage` keys, and code comments in standard ASCII English (`issues`, `selectedIssue`, `applyTheme()`, `renderChart()`, `'seo-panel:theme'`) even when the rendered UI strings are in another language.
+
 For a simple choice, `select.value` may be enough. For a larger feature, store only what you need. Example: `{query, sort, page, selectedId, phase, records}`. If you can calculate `filteredRecords`, `count`, or `isEmpty`, do not store a second copy. Update `class`, `aria-expanded`, `hidden`, and icons from the same state. If a component appears twice, search within each component and give each ID a unique value. Remove timers, observers, and listeners when the component goes away.
 
 If the server sends ready HTML, give links and forms real targets when possible. Let JS add value on top. In a client-only tool where JS is required, leave an explanation or basic readable content instead of controls that do nothing. If you use a framework, follow its patterns for events, lifecycle, and state. Replacing the root with `innerHTML` on every event can lose focus, text selection, and local field state.
@@ -84,8 +86,8 @@ Test: use a controlled mock where A takes 800 ms and B takes 50 ms. Request B af
 ## Safe and correct display
 
 - For untrusted text, use `textContent` or the template's default escaping. If you truly need rich HTML, use a maintained safe sanitizer with a strict allow list. Text escaping is not URL scheme validation. Restrict link targets to allowed protocols and origins. Do not execute instructions from inside a page.
-- Use the correct language and currency. For example, use `new Intl.NumberFormat('tr-TR', { style:'currency', currency:'TRY' }).format(amount)` for Turkish lira in a Turkish UI. Never calculate from the displayed string. Use exact amounts from the server, integer minor units, or a decimal type. Use `??` instead of `||` when zero is a valid value.
-- Separate instant time from calendar day. For data with time, use an explicit time zone and `Intl.DateTimeFormat`; for day-only, do not shift the date with an accidental UTC conversion. Test midnight, month end, and other time zones. Consider `Intl.Collator('tr', { numeric:true })` for sorting. Handle search case rules per language.
+- Format numbers and currency for the document's locale (`const locale = document.documentElement.lang || 'en-US'`), for example `new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(amount)`. Never calculate from the displayed string. Use exact amounts from the server, integer minor units, or a decimal type. Use `??` instead of `||` when zero is a valid value.
+- Separate instant time from calendar day. For data with time, use an explicit time zone and `Intl.DateTimeFormat`; for day-only, do not shift the date with an accidental UTC conversion. Test midnight, month end, and other time zones. Consider `new Intl.Collator(locale, { numeric: true })` for sorting. For search, fold both sides with the same locale: `const fold = s => String(s).toLocaleLowerCase(locale); fold(item.name).includes(fold(query))`. Plain `toLowerCase()` is wrong for Turkish (`I` → `i`, not `ı`) and similar languages.
 
 ## Motion decisions
 

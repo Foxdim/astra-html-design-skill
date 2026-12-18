@@ -4,6 +4,8 @@
 
 Start a new document with `<!doctype html>`. Set `lang` and, if needed, `dir`. Put `charset` early in the head. Give the page a clear `title`. Set the viewport to `width=device-width, initial-scale=1`. Do not disable zoom.
 
+**Write every HTML identifier in English:** Regardless of the human language of `<html lang="...">` or the visible UI copy, always use standard ASCII English for `id`, `class`, `name`, `data-*` attributes, and `#anchor` links (`id="main"`, `id="issue-detail"`, `data-filter="critical"`, `name="period"` — never localized or non-English identifiers). Keep non-English `name` attributes or URL slugs only when an existing server endpoint explicitly requires them. Verify that every in-page `<a href="#section-id">` matches an existing `id="section-id"` in the document.
+
 In an existing template, do not add a second `html`, `body`, or main content area. Add a skip link before long navigation. Show the link when it gets focus. Jump to the main content only when the user activates it. Do not hide the target under a fixed header.
 
 ```html

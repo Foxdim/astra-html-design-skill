@@ -29,9 +29,12 @@ let filter = 'all';
 let selected = jobs[0];
 let previous;
 
+const locale = document.documentElement.lang || 'en-US';
+const fold = text => String(text).toLocaleLowerCase(locale);
+
 function render(message = '') {
-  const term = query.value.trim().toLowerCase();
-  const matches = jobs.filter(job => job.title.toLowerCase().includes(term) || String(job.id).includes(term));
+  const term = fold(query.value.trim());
+  const matches = jobs.filter(job => fold(job.title).includes(term) || String(job.id).includes(term));
   const byState = state => matches.filter(job => state === 'all' || job.state === state);
   for (const button of filters) {
     button.setAttribute('aria-pressed', button.dataset.state === filter);

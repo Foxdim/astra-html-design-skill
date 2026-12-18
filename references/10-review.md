@@ -22,7 +22,7 @@ Test [the rules](35-rules-and-copy.md) on creation and editing. Use [the state c
 | `0`, `null`, negative, high amount | Missing and zero are told apart; unit and sign are kept |
 | Slow, offline, 4xx/5xx, missing response | No endless waiting; a suitable message and safe exit exist |
 | Two fast actions, reversed responses, back button | No wrong record, double submit, stale result, or lost focus |
-| Turkish letters, another language, long date | Language, time zone, and expected direction are right; the control can grow |
+| Accented characters, non-English scripts, long dates | Language, time zone, and expected direction are right; the control can grow |
 
 ## Gate 3: Visual
 
@@ -35,7 +35,7 @@ Compare [the two views of the same studio](33-art-direction.md#one-studio-two-jo
 
 ## Gate 4: Accessibility
 
-- For [theme support](31-themes.md), test a first visit in both system colors. Change the device preference while the page is open. Try a manual override, reload, return to System, and test a second tab. Check the button labels, selected state, focus, and actual colors. Test with blocked storage. Do not count a dark screenshot as proof that preferences work.
+- For [theme support](31-themes.md), test a clean first visit in both OS schemes (empty storage must follow the device silently with no "System" text button). Toggle manually with the single adaptive control, verify icon/state/palette/chart update, reload, confirm OS changes no longer override the saved choice, and test a second tab plus blocked storage. Do not count a dark screenshot as proof that preferences work.
 
 - Can you finish and exit with the keyboard alone? Tab forward and back. Check that focus is visible. Close a dialog and check where focus returns.
 - Meaningful document title, language, heading structure, regions, lists and tables, link targets, accessible names, and state/error relationships. No duplicate `id` and no unlabeled controls.
@@ -48,7 +48,7 @@ Compare [the two views of the same studio](33-art-direction.md#one-studio-two-jo
 - The change was made in the right source, with the smallest necessary scope. Form contract, validation, data escaping, URL, user permission, and other shared screens are preserved.
 - Run the project's relevant lint, type check, unit/component tests, production build, and browser flow as needed. Do not guess command names. Separate a pre-existing error only if you have a baseline measurement. Do not hide an unrelated error or grow the task to fix it.
 - Inspect console, network, missing resources, double requests, load and transition cost. For a performance claim, use a real before/after measurement under the same conditions.
-- Read the final diff. No experimental rules, empty links, unresolved TODOs, needless libraries, local absolute paths, secrets, or personal notes left behind. Generated documents and images only within the requested scope.
+- Read the final diff. Verify all code identifiers (`id`, `class`, `data-*`, JS variables/functions, storage keys) are in English and every `#anchor` link has a matching target ID. No experimental rules, empty links, unresolved TODOs, needless libraries, local absolute paths, secrets, or personal notes left behind. Generated documents and images only within the requested scope.
 
 ## Decide
 

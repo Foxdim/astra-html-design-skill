@@ -20,6 +20,8 @@ On the detail page, name, price unit, selected variant, stock, delivery, returns
 
 First define the decision the user can change. If it is "What went wrong today?", put exceptions first; if "How much progress?", put target and period first. Explain the total, the base, the time range, the last update, and the comparison baseline. Do not put all metrics into equally weighted boxes. When a summary is selected, the detail must open with the same filter.
 
+For the navigation shell, give every desktop sidebar item an icon and a label, and place a **collapse-to-icon-rail button at the top-right of the sidebar** so operators can shrink the sidebar into an icon rail (`64–72px`) with accessible names/tooltips while the main content widens smoothly (use flex/grid or a shared `--sidebar-w` variable, never a rigid `lg:pl-64` that leaves an empty gap). Always pair a desktop sidebar with a working mobile drawer/menu on narrow screens, and make sure every sidebar link points to a real view or existing `#section-id`.
+
 In the table use an explanatory `caption`, `thead`, correct `th scope`, a row header when needed, and comparable number alignment. In a sortable header use a real button and current `aria-sort` on the active `th`. Distinguish row actions by the row name. State the selection scope: "25 records on this page" and "1,482 records matching the filter" are not the same. Plan the partial-error return for bulk actions.
 
 On a narrow screen, if the job is comparing two rows, local horizontal scroll with headers is fine. If it is reading a single record, a labeled summary with expandable detail may be better. Do not silently drop a critical column. Check that a sticky first column does not cover the others, keyboard focus stays visible, and row height fits the longest header.
@@ -51,6 +53,9 @@ For files, offer a file picker as well as drag and drop. Explain file types and 
 | Need | Smallest fitting structure | Contract to watch |
 |---|---|---|
 | Site menu | `nav`, links, open button on narrow screens | `aria-expanded`, `aria-controls`, Escape and focus return; must not stay hidden when width returns |
+| Admin / app sidebar | `aside` + `nav` (icons + labels), top-right collapse button on desktop, `dialog` drawer on mobile | `data-sidebar="collapsed"` shrinks to icon rail with `aria-label` + `title` on every link and fluid workspace width; desktop sidebar `sticky top-0 h-dvh` (never `static`); closed mobile drawer `inert`, open drawer makes page `inert`, focus returns to the menu button |
+| Theme toggle | Single `button` or `role="switch"` styled to match the UI | Silent OS default on first visit (no "System" button); swaps icon/thumb/surface and updates `data-theme` + `color-scheme` |
+| Filter chips over one list | `button type="button"` with `aria-pressed` inside `role="group"` + `aria-label` | Pressed state, live counts, clear-all path; not a `tablist` |
 | Peer views | Link if there is a URL; tab only if it is really a panel on one page | `tablist/tab/tabpanel`, selected state, roving tabindex, arrows; Enter/Space activation for lazy content |
 | FAQ | `details/summary` | Can answers open separately? Evaluate deep-link and print needs |
 | Simple choice | `select` or radio | Selected value, group name, keyboard, long options; custom dropdown is the last resort |

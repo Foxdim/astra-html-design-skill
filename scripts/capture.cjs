@@ -44,10 +44,24 @@ function measure() {
   let hiddenOutside = 0;
   const ids = new Set();
   const duplicates = new Set();
+  const missingAnchors = new Set();
+  const offscreenFocusable = [];
+  const unnamedControls = [];
+  const unpinnedSidebars = [];
+  const nonAsciiCode = [];
   const range = document.createRange();
   for (const el of document.querySelectorAll('body, body *')) {
     if (el.id && ids.has(el.id)) duplicates.add(el.id);
     if (el.id) ids.add(el.id);
+    if (nonAsciiCode.length < 20) {
+      if (el.id && /[^\x00-\x7F]/.test(el.id)) nonAsciiCode.push(`#${el.id}`);
+      for (const cls of el.classList) {
+        if (/[^\x00-\x7F]/.test(cls)) { nonAsciiCode.push(`.${cls}`); break; }
+      }
+      for (const attr of el.attributes) {
+        if (attr.name.startsWith('data-') && /[^\x00-\x7F]/.test(attr.name)) { nonAsciiCode.push(attr.name); break; }
+      }
+    }
     const rect = el.getBoundingClientRect();
     if (!rect.width || !rect.height) continue;
     const tag = el.localName + (el.id ? '#' + el.id : '');
@@ -55,6 +69,35 @@ function measure() {
     if (style.visibility !== 'visible') {
       if (rect.left < -1 || rect.right > root.clientWidth + 1) hiddenOutside++;
       continue;
+    }
+    if (offscreenFocusable.length < 20 && !el.disabled && el.getAttribute('tabindex') !== '-1' &&
+        (rect.width > 2 || rect.height > 2) &&
+        el.matches('a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]') &&
+        !el.closest('[inert],[hidden],[aria-hidden="true"]') &&
+        (rect.right <= 0 || rect.left >= root.clientWidth)) {
+      let container = el.parentElement;
+      while (container && container !== document.body) {
+        if (container.scrollWidth > container.clientWidth + 1 && ['auto', 'scroll'].includes(getComputedStyle(container).overflowX)) break;
+        container = container.parentElement;
+      }
+      if (!container || container === document.body) offscreenFocusable.push({ tag, left: Math.round(rect.left) });
+    }
+    if (unnamedControls.length < 20 && (rect.width > 2 || rect.height > 2) &&
+        el.matches('a[href], button, [role="button"], [role="link"], [role="tab"]') &&
+        !el.closest('[inert],[hidden],[aria-hidden="true"]')) {
+      const labelledBy = (el.getAttribute('aria-labelledby') || '').trim().split(/\s+/).filter(Boolean)
+        .map(id => document.getElementById(id)?.textContent || '').join(' ').trim();
+      const mediaName = [...el.querySelectorAll('img[alt], svg[aria-label], svg title')]
+        .map(node => node.getAttribute('alt') || node.getAttribute('aria-label') || node.textContent || '').join(' ').trim();
+      const accName = (el.getAttribute('aria-label') || '').trim() || labelledBy ||
+        el.innerText.trim() || (el.getAttribute('title') || '').trim() || mediaName;
+      if (!accName) unnamedControls.push(tag);
+    }
+    if (unpinnedSidebars.length < 10 && root.clientWidth >= 1024 && el.matches('aside, [role="complementary"]') &&
+        rect.width < root.clientWidth * 0.5 && rect.height > innerHeight + 40 &&
+        root.scrollHeight > innerHeight * 1.4 && ['static', 'relative'].includes(style.position) &&
+        el.querySelector('nav') && !el.closest('dialog')) {
+      unpinnedSidebars.push({ tag, height: Math.round(rect.height) });
     }
     if (!modalOpen && covered.length < 20 && rect.width >= 4 && rect.height >= 4 &&
         el.matches('h1,h2,button,input,select,textarea,a[href],output,strong,dt,dd,time,[role="alert"],[role="status"],[data-review]') &&
@@ -106,11 +149,40 @@ function measure() {
       if (splitWords.length >= 30) break;
     }
   }
+  for (const link of document.querySelectorAll('a[href^="#"]')) {
+    const raw = link.getAttribute('href');
+    if (raw === '#') {
+      missingAnchors.add('#');
+      continue;
+    }
+    const targetId = decodeURIComponent(raw.slice(1));
+    if (targetId && !document.getElementById(targetId) && !document.getElementsByName(targetId).length) {
+      missingAnchors.add('#' + targetId);
+    }
+  }
+  const walker = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT);
+  let commentNode;
+  while (nonAsciiCode.length < 20 && (commentNode = walker.nextNode())) {
+    if (/[^\x00-\x7F]/.test(commentNode.nodeValue || '')) nonAsciiCode.push('html-comment');
+  }
+  for (const script of document.querySelectorAll('script:not([src])')) {
+    if (nonAsciiCode.length >= 20) break;
+    const text = script.textContent || '';
+    if (/(?:^|\n)\s*\/\/[^\n]*[^\x00-\x7F]/.test(text) || /\/\*[\s\S]*?[^\x00-\x7F][\s\S]*?\*\//.test(text)) {
+      nonAsciiCode.push('script-comment');
+    }
+  }
+  const tabCount = document.querySelectorAll('[role="tab"]').length;
+  const brokenTabs = tabCount > 0 && document.querySelectorAll('[role="tabpanel"]').length === 0 ? tabCount : 0;
   return {
     viewport: [root.clientWidth, innerHeight],
     document: [root.scrollWidth, root.scrollHeight],
     overflowPx: Math.max(0, root.scrollWidth - root.clientWidth),
-    outside, hiddenOutside, scrollAreas, clipped, splitWords, cellSpills, covered, duplicateIds: [...duplicates],
+    outside, hiddenOutside, scrollAreas, clipped, splitWords, cellSpills, covered,
+    duplicateIds: [...duplicates],
+    missingAnchors: [...missingAnchors].slice(0, 30),
+    offscreenFocusable, unnamedControls, brokenTabs, unpinnedSidebars,
+    nonAsciiCode: [...new Set(nonAsciiCode)],
     brokenImages: [...document.images].filter(img => img.complete && !img.naturalWidth).length,
     pendingImages: [...document.images].filter(img => !img.complete).length,
     missingAlt: document.querySelectorAll('img:not([alt])').length,
@@ -193,6 +265,12 @@ async function scan(target, output, ready, review, action) {
         if (metrics.brokenImages || metrics.missingAlt) flag('Inspect broken or unnamed images.');
         if (metrics.failedFonts) flag('Font load failed. Check the rendered type and fallback.');
         if (metrics.duplicateIds.length) flag('Check duplicate IDs.');
+        if (metrics.missingAnchors.length) flag(`Broken in-page anchor links (${metrics.missingAnchors.join(', ')}). Connect each link to a real section ID or view.`);
+        if (metrics.offscreenFocusable.length) flag(`Off-screen focusable controls (${metrics.offscreenFocusable.map(x => x.tag).join(', ')}). Add inert to closed off-canvas drawers.`);
+        if (metrics.unnamedControls.length) flag(`Controls with no accessible name (${metrics.unnamedControls.join(', ')}). Keep aria-label or sr-only text when collapsing labels.`);
+        if (metrics.brokenTabs) flag(`${metrics.brokenTabs} role="tab" controls with no role="tabpanel". Use button[aria-pressed] for filter chips.`);
+        if (metrics.unpinnedSidebars.length) flag(`Tall desktop sidebar (${metrics.unpinnedSidebars[0].tag}) scrolls away with the page. Use sticky top-0 h-dvh.`);
+        if (metrics.nonAsciiCode.length) flag(`Non-ASCII code identifiers or comments (${metrics.nonAsciiCode.join(', ')}). Keep code identifiers and comments in English.`);
         if (metrics.cellSpills.length) {
           const cell = metrics.cellSpills[0];
           flag(`${metrics.cellSpills.length} possible cell spills. Check row ${cell.row}, column ${cell.column} (zero-based). Inspect cells even inside a scrolling table.`);
