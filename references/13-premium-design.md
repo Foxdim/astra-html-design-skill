@@ -2,6 +2,8 @@
 
 **Goal:** Improve the part people use or remember. “Premium” does not mean gold text, a black background, thin fonts, or slow effects. First ask what makes this particular product worth attention.
 
+For a new page, make the [composition decision](33-art-direction.md) first. If the product or place is the main proof, follow the [asset workflow](34-images.md) before coding the hero. Concept art for a fictional sample is not evidence about a real product.
+
 ## Choose one source of quality
 
 | Product | Show this | Keep this quiet |

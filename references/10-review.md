@@ -10,6 +10,8 @@ Pick the relevant checks. Mark each one as `passed`, `failed`, `not tried`, or `
 
 ## Gate 2: Content and states
 
+Test [the rules](35-rules-and-copy.md) on creation and editing. Use [the state checks](36-state-checks.md) with each important window open. A clean first load is not evidence about a modal, an invalid save, or the row that receives focus after a filter changes.
+
 | Test data | Acceptance criteria |
 |---|---|
 | Normal record | Main name, extra info, and action look like they belong to the same object |
@@ -23,6 +25,8 @@ Pick the relevant checks. Mark each one as `passed`, `failed`, `not tried`, or `
 | Turkish letters, another language, long date | Language, time zone, and expected direction are right; the control can grow |
 
 ## Gate 3: Visual
+
+Compare [the two views of the same studio](33-art-direction.md#one-studio-two-jobs). Name what your particular audience needs to see. Inspect [the actual crop](34-images.md) at normal and enlarged text sizes. If you could not open the pictures, keep visual approval untested.
 
 - Does the most important item stand out first? Does each section have a job? Do similar items look and work alike?
 - At actual size, check line breaks, shared edges, gaps, icon thickness, and contrast. If removing a style helps, find out why.

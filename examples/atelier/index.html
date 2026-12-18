@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Shape hot glass | Flint Studio</title>
+  <script src="../frameworks/appearance.js"></script>
+  <link rel="stylesheet" href="../frameworks/appearance.css">
+  <link rel="stylesheet" href="atelier.css">
+  <script defer src="atelier.js"></script>
+</head>
+<body class="visit">
+  <header>
+    <a class="brand" href="index.html">Flint Studio</a>
+    <a href="desk.html">Staff view</a>
+    <fieldset class="theme-picker" aria-label="Theme" hidden>
+      <label><input type="radio" name="appearance" value="system" checked><span>System</span></label>
+      <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
+      <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>
+    </fieldset>
+    <p id="theme-note" role="status"></p>
+  </header>
+  <main>
+    <picture>
+      <source media="(max-width: 52rem)" srcset="detail.webp" width="900" height="597">
+      <img src="glass.webp" width="1122" height="1402" fetchpriority="high" alt="Steel tongs shaping the lip of a glowing glass vessel">
+    </picture>
+    <section aria-labelledby="title">
+      <p class="kicker">Glassblowing / First lesson</p>
+      <h1 id="title">Shape <br>hot glass.</h1>
+      <p class="lede">Make a small vessel with a glassblower. Your piece cools overnight. Pick it up the next day.</p>
+      <p class="facts"><strong>$85 per person</strong> &middot; 90 min &middot; Materials included</p>
+      <form id="offer">
+        <fieldset>
+          <legend>Choose a time &middot; Sat 12 June 2027</legend>
+          <div id="times"></div>
+        </fieldset>
+        <div class="controls">
+          <label>People <select name="people"></select></label>
+          <button id="review" disabled>Review visit</button>
+        </div>
+      </form>
+      <p class="note">Sample day. No payment or reservation. Image generated for this example.</p>
+    </section>
+  </main>
+  <dialog aria-labelledby="review-title">
+    <h2 id="review-title" tabindex="-1" autofocus>Your visit</h2>
+    <p>Sat 12 June 2027 &middot; 90 minutes</p>
+    <p id="summary"></p>
+    <p>Materials included. This preview does not book a place.</p>
+    <form method="dialog"><button>Back to times</button></form>
+  </dialog>
+  <noscript>Enable JavaScript to preview the sample timetable.</noscript>
+</body>
+</html>

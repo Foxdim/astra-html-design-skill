@@ -11,12 +11,14 @@
   <script src="../session.js" defer></script>
 </head>
 <body class="grid min-h-svh content-center bg-paper p-4 text-ink">
-  <fieldset class="theme-picker" aria-label="Theme" hidden>
-    <label><input type="radio" name="appearance" value="system" checked><span>System</span></label>
-    <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
-    <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>
-  </fieldset>
-  <p id="theme-note" role="status"></p>
+  <header>
+    <fieldset class="theme-picker" aria-label="Theme" hidden>
+      <label><input type="radio" name="appearance" value="system" checked><span>System</span></label>
+      <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
+      <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>
+    </fieldset>
+    <p id="theme-note" role="status"></p>
+  </header>
   <main class="mx-auto grid w-full max-w-[60rem] grid-cols-1 overflow-hidden rounded-2xl bg-surface md:grid-cols-2">
     <img class="h-40 w-full object-cover object-[center_40%] md:h-full md:min-h-0" src="../print.svg" alt="Sample print of three birds above blue waves at sunset">
     <div class="min-w-0 p-6 wrap-anywhere md:p-8">

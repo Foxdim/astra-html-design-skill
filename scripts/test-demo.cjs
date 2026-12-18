@@ -37,6 +37,7 @@ async function test(output) {
       assert.equal(metrics.overflowPx, 0, `Page overflow at ${width}px`);
       assert.deepEqual(metrics.duplicateIds, []);
       assert.deepEqual(metrics.clipped, [], `Possible clipping at ${width}px`);
+      assert.ok(!metrics.splitWords.some(item => item.tag === 'h1'), `Split heading at ${width}px`);
       const lines = await page.locator('h1').evaluate(el =>
         Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
       assert.equal(lines, 2, `Expected two lines in the demo title at ${width}px`);
@@ -57,7 +58,9 @@ async function test(output) {
         await photo('empty');
         // Force a bad title wrap without creating horizontal page overflow.
         const narrowTitle = await page.addStyleTag({ content: 'h1 { flex: 0 0 4em; }' });
-        assert.equal((await page.evaluate(measure)).overflowPx, 0);
+        const broken = await page.evaluate(measure);
+        assert.equal(broken.overflowPx, 0);
+        assert.ok(broken.splitWords.some(item => item.tag === 'h1' && item.lines > 1));
         await photo('bad-wrap');
         await narrowTitle.evaluate(style => style.remove());
       }

@@ -53,7 +53,6 @@ function render(message = '') {
     const status = button.querySelector('.status');
     status.classList.add(job.state);
     status.textContent = label[job.state];
-    button.setAttribute('aria-label', `${job.title}, #${job.id}, A3, Due today ${job.due}, ${label[job.state]}`);
     button.addEventListener('click', () => {
       selected = job;
       render(`${job.title} selected.`);

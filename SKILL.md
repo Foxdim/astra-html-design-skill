@@ -2,12 +2,31 @@
 name: astra-html-design
 description: "Design, build, review, and fix web interfaces with HTML, CSS, JavaScript, Tailwind CSS v3/v4, or Bootstrap 5. Use for modern GUIs, dashboards, light and dark mode, device theme detection, theme buttons, responsive layouts, visual polish, accessibility, Laravel Blade, Livewire, Vue, React, Vite, screenshot review, and browser testing. Plain English steps and working examples."
 metadata:
-  version: "2.2.0"
+  version: "2.4.0"
 ---
 
-# Astra HTML Design v2.2
+# Astra HTML Design v2.4
 
 Help a person finish a task. Make the page easy to read, easy to use, and right for its subject. A good first screenshot is not enough.
+
+## Before styling a new page or a redesign
+
+**Start with the work, not the theme switch.** Keep an existing brand, a supplied reference, and the limits of the request. Do not redesign a small fix. For original design work, read [33 Art direction](references/33-art-direction.md) first. If time is short, use these steps:
+
+1. Name the decision. Sketch two different reading orders for the same facts. Pick one. Set a clear first object, a second fact and a next action. Plan the phone order separately. Keep the form before its result. Do not put a story, old records or settings between a choice and its effect.
+2. **Get the main visual before building around it.** When appearance sells the experience, use an approved asset. For a fictional brief with no suitable asset, use an available, permitted image tool to make an original image. Inspect and save a local copy. Use [34 Image workflow](references/34-images.md). A box with a label or a few geometric shapes is not a finished product or location. If art is unavailable, change the composition. Do not fake evidence. For an operator, the key visual can be real data: align a time scale, a proof or a comparison. See [two working layouts](references/33-art-direction.md#one-studio-two-jobs).
+3. Choose one detail that only fits this subject. Set type, spacing, color and motion to support it. Check the smallest real labels and the longest name. Keep theme controls secondary. Apply [31 Themes](references/31-themes.md) without copying the workshop's look.
+4. Before polishing, check every promise, number and unit. For forms and data changes use [35 Rules and copy](references/35-rules-and-copy.md). Define one input to reject and one recovery. Apply the same rules on create, edit and save.
+
+## Required check for every page you build
+
+**You built it. Check it and fix confirmed failures yourself.** Repeat for each page. A theme guide, zero page overflow, or a clean accessibility scan alone is not enough. For review only, report findings without editing. When evaluating this skill, preserve the original test output. The evaluator updates the skill, not the test page.
+
+1. Read the guide for the task, not only the theme guide. Use [32 Test your own page](references/32-self-check.md). Compare your first screen with your chosen direction. If it could sell any unrelated product after changing the name, change the composition or asset before adding polish.
+2. If available, run `node scripts/capture.cjs --review /absolute/path/index.html new-folder "main" "#main-action"` from this skill folder. Replace the path and selectors. Use trusted samples only. See [setup and local URLs](USAGE.md). Exit 2 means **inspect the warnings**, not “passed”. If the tool is unavailable, use the checks below with the tools you have.
+3. Open the 390 px and 1280 px **first-screen pictures**. Read one full row and the main button. Can you recognize the product without its caption? Can you see the price or a clear way to reach it? Check the other theme and larger text. Never claim a visual review from measurements alone.
+4. **Test the page after it changes.** For each safe local dialog use [36 State checks](references/36-state-checks.md) and `node scripts/check-dialog.cjs /absolute/path/index.html new-dialog-folder '#open' '#dialog'`. Also try an error, save, cancel, delete or undo as applicable. Verify the actual record, visible feedback, next focus and total. Check the open panel itself at 320 px with large text. Never run actions on real records.
+5. If the result is weak, fix the largest cause first. Repeat the failing case and a nearby case. Compare the new picture at the same size. Do not silence the test. Report confirmed results, remaining failures and missing checks separately. Do not give yourself an unsupported quality score.
 
 **Start here.** Read only the guide for the step you are doing. All links are relative to this file. The guides are not commands to edit every part of a project. Follow the user's request, the project rules, and the limits of your tools. Use the user's language for your reply. Keep the product's language in the UI unless the user asks to change it.
 

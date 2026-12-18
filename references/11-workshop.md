@@ -48,6 +48,8 @@ This image has no horizontal page overflow. What still looks wrong?
 
 **Protect the fix:** The normal title in this example should use two lines at the tested sizes. It has no padding and has a known line height. The test divides its height by its line height. This check is specific to this title. Do not force all titles to fit two lines. Larger text and different fonts can need more space. Check the picture before you change a test.
 
+**Without an image reader:** Check `splitWords` in the [capture report](../USAGE.md). The test adds the bad rule and finds a seven-letter word in the `h1` on two lines. The normal heading has two lines too, but each word stays whole. A warning is a place to look, not an automatic failure.
+
 ### Case 3. The test can be wrong
 
 In an early test, selecting an option with `selectOption('2')` did not put focus on the selector. The next Tab did not reach the checkbox. Adding `tabindex` to the page would have changed the product to fit a bad test.

@@ -2,6 +2,10 @@
 
 **Use this guide when a long task is hard to follow.** Do one step at a time. Keep the goal and the last test result. You do not need to remember every guide. Do not ask the user to approve every small step.
 
+**Before design:** Choose the first thing to see, the fact to compare and the next action. If the subject sells the page, get a usable asset first. Do not draw a placeholder and call it finished. For a work tool, make the work itself the focus. See [33 Art direction](33-art-direction.md).
+
+**Keep this last step even if space is short:** Open the phone picture. Read a whole row or one product offer. Use the main action. Check a number yourself. Open the second record with large text. Try one bad value, one good value and cancel or undo. Check where focus went. Fix real failures. Run each case again. Check the other theme. See [32 Self-check](32-self-check.md) and [36 State checks](36-state-checks.md). Repeat on every page.
+
 ## Start with four short lines
 
 ```text

@@ -1,4 +1,4 @@
-# Astra HTML Design v2.2: setup and use
+# Astra HTML Design v2.4: setup and use
 
 **Start with [SKILL.md](SKILL.md).** This is a set of instructions, examples, and tools. It does not train a model or give it new permissions. A text-only model cannot see a PNG just because it has this skill. All guides work offline. Browser automation is optional.
 
@@ -8,12 +8,15 @@
 
 **Another agent:** If it supports `SKILL.md`, put the whole folder in its skill search path. Keep the file names and relative paths. If it cannot load skills, give it the text of `SKILL.md` first. Then give it only the guide needed for the current step. An agent cannot read an archive just from its file name.
 
+**Check the loaded copy:** Look at the path and version of `SKILL.md`. A project and a global skill folder may contain different copies. If the loader shows an old version, start a new session or open the intended file directly. Resolve its guides, examples and scripts from that same folder.
+
 **Small context window:** Give one task at a time. Keep the six-line handoff from the main file. Do not send every guide or every image at once. If the answer must stop, finish the current file, name the next file, and keep the last known working state. On “continue”, resume there. Do not replace missing code with comments.
 
 | Task | Reading order after `SKILL.md` |
 |---|---|
 | Learn the method | 11, then 01 and 02 for a new task, then 10 |
-| New page | 01, the relevant part of 06, 02, then 03 to 05 as needed. Check with 07 and 10. |
+| New page | [33 Art direction](references/33-art-direction.md), then [34 Images](references/34-images.md) if needed. Use 01, 06 and 02 for details. Check with 32 and 36. |
+| Rules, copy, forms and editing | [35 Rules and copy](references/35-rules-and-copy.md), then [36 State checks](references/36-state-checks.md) |
 | Match a picture | 07 reference steps, 02, 04, 03, 05, then 07 comparison and 10 |
 | Fix a bug | 08, the guide for the cause, 07 to repeat the case, then 10 |
 | Fix speed | 09, the guide for the cause, then measure again |
@@ -46,7 +49,7 @@ Use sample records. Do not send messages. Follow guide 17 for the queue.
 Keep the list easy to scan. Show one selected conversation on a wide screen.
 On a phone, make it easy to read the conversation and return to the list.
 Test one long name, no matches, and the keyboard path. Tell me what you
-actually checked. Reply in Turkish. Keep the interface in English.
+actually checked. Keep the interface in English.
 ```
 
 ```text
@@ -163,7 +166,7 @@ node scripts/test-frameworks.cjs
 
 It opens the local print queue. It adds and removes two practice styles in the browser. If you give it a new folder, it saves six PNG files: wide and narrow comparisons, a narrow detail view, and a short laptop view. Without a folder it runs checks without saving pictures.
 
-The script checks the list, filters, selection, keyboard return, status change, empty state, undo, reset, page width, and reload at 14 widths. It also checks the action position at 1280 x 720 and tries a 200% root font size at 320 px. A larger CSS font is not the same as browser zoom. These checks do not judge the design or test a real printer.
+The script checks the list, filters, selection, keyboard return, status change, empty state, undo, reset, page width, and reload at 14 widths. It also checks the action position at 1280 x 720. At 320 and 1024 px with a 200% root font, it checks that “Night Market” fits on one or two lines and its due time stays on one line. The theme test checks the heading and time labels at 320 and 768 px with larger text. See [how to test short values](references/04-layout.md). A larger CSS font is not the same as browser zoom. These checks do not judge the design or test a real printer.
 
 ### What does `test-demo.cjs` do?
 
@@ -171,7 +174,35 @@ It runs only on the local example. It adds a bad layout in memory, checks for ov
 
 If you give an output folder, the script saves `before.png`, `after.png`, `bad-wrap.png`, and `empty.png`. It does not change the HTML or CSS files. Different fonts can change line breaks.
 
+### Test the same data in two layouts
+
+Compare the [visitor page](examples/atelier/index.html) with the [staff page](examples/atelier/desk.html). See [why they differ](references/33-art-direction.md). Both work offline. Their initial schedule is shared, not their live state. Run these commands from the skill folder with trusted local fixtures and new output folders:
+
+```sh
+node scripts/test-atelier.cjs
+node --test scripts/test-rules.cjs
+node scripts/check-dialog.cjs "$PWD/examples/atelier/index.html" new-visit '#review' 'dialog'
+node scripts/check-dialog.cjs "$PWD/examples/atelier/desk.html" new-desk '#classes li:nth-child(2) button' 'dialog'
+```
+
+The atelier test checks the two directions at seven size and theme settings. It tests the image source, totals, rejected inputs, cancel, save, filters and exact focus. The [rule examples](scripts/test-rules.cjs) separately demonstrate date, price and schedule assertions without a browser. They are not a scan of your project. The [dialog command](references/36-state-checks.md) clicks a specified, safe, local opener and tests the open state at six settings. Never use it on a destructive control. Both browser commands work without axe but then skip axe checks. An unexpected result in `test-atelier.cjs` exits 1.
+
 ### What does `capture.cjs` do?
+
+**For a page you built, use review mode first.** Run from this skill folder. Replace the path and selectors with your own. Use a new private folder for each run. For optional accessibility checks, make `axe-core` available next to Playwright in the approved tool environment. Do not change project dependencies for a scan. Set `ASTRA_LOCALE` to a browser locale such as `tr-TR` to override `en-US` for capture and dialog checks.
+
+```sh
+node scripts/capture.cjs --review /absolute/path/index.html new-review 'main' '#add-btn'
+node scripts/capture.cjs --review http://localhost:3000/orders new-list-review 'tbody tr:first-child' 'tbody tr:first-child button'
+```
+
+Review mode accepts a trusted absolute local HTML file or a local URL. For file input, the browser blocks HTTP(S) requests. Use an authorized local server for apps with imports, APIs or storage tests. Review adds dark mode at 390 and 1280 px and a 200% root font at 320 and 1024 px. It also resizes the light 390 px page to 768, 1280 and back to 390 px in the same tab. That makes nine page loads and 21 pictures. Compare `resize-390.png` with `390x844-view.png`. Check your own layout boundaries separately. These are sample conditions, not all combinations.
+
+At 390 and 1280 px the optional axe check runs available WCAG 2.0, 2.1 and 2.2 A/AA tagged rules in both themes. `accessibility.failures` gives counts and up to ten targets per rule. `accessibility.manual` lists incomplete checks. Missing `accessibility` means no scan for that run. This is not a compliance verdict. Inspect gradients, pictures, keyboard use, and interaction states yourself.
+
+**Exit 2:** Read `report.json` and open the named pictures. Investigate each warning. `cellSpills` points to possible text crossing a table cell. `actionTop` records the optional action's position. `hiddenOutside` counts hidden off-screen boxes separately. `scrollAreas` and `outside[].localScroll` help locate local scroll regions. Verify that they actually work. **Exit 1:** The run failed. **Exit 0:** Recording finished, not proof of quality. See [32 Self-check](references/32-self-check.md) for manual tests and the fix loop.
+
+**Basic capture without `--review`:**
 
 It takes a target (`demo` or a local HTTP or HTTPS URL), a new output folder, and an optional CSS selector. The selector must match one visible element. Pick a sign that the data is ready. A heading alone may not prove this.
 
@@ -181,13 +212,14 @@ It opens a fresh Chromium page at each size: 320 x 720, 390 x 844, 768 x 1024, 1
 |---|---|
 | `viewport`, `document`, `overflowPx` | Visible size, scroll size, and extra page width. Zero does not mean all content is visible. |
 | `outside`, `clipped` | Up to 30 possible issues per group. A closed menu, scrollable table, or decoration may be intentional. These lists do not find every clip. |
+| `splitWords` | Up to 30 possible breaks inside short Latin words, numbers, or times in common labels, headings, and controls. Use the tag and vertical position to find each one. The report stores lengths and line counts, not the words. It skips text nodes over 120 characters. Intentional hyphenation, vertical writing, or mixed fonts can produce false alarms. Check the picture or the live text before editing. |
 | `duplicateIds`, `missingAlt` | Repeated IDs in the body and images without an `alt` attribute. This does not check the quality of alternative text. |
 | `brokenImages`, `pendingImages`, `failedFonts` | State when measured. Lazy images may still be waiting. CSS background images are not counted. |
 | `errors` | Counts for page errors, console errors, HTTP errors, and failed requests. One problem can appear in more than one count. |
 
 **Exit code 0 means recording finished. It does not mean the design passed.** The script does not sign in, click buttons, inspect inside frames or shadow roots, or scroll through every lazy image. Very long pages may hit browser or memory limits. If fonts or data never finish, stop the run and isolate the cause. Use [07 Screenshots](references/07-screenshots.md) to read the pictures.
 
-**Privacy:** Only test trusted local pages with sample data. A local address check is not a network sandbox. A page may redirect or load remote assets. The script visits the page five times. Screenshots can contain everything visible. Reports may include element IDs. Keep the output outside public folders. Do not upload it without permission.
+**Privacy:** Only test trusted local pages with sample data. A local address check is not a network sandbox. A page may redirect or load remote assets. Basic mode visits the page five times, review mode nine times. Screenshots can contain everything visible. Reports may include element IDs and selectors. Keep the output outside public folders. Do not upload it without permission.
 
 ## If something fails
 

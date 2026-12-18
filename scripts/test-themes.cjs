@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const { mkdir, readFile } = require('node:fs/promises');
 const path = require('node:path');
-const { driver, settle, measure } = require('./capture.cjs');
+const { driver, settle, measure, textLines } = require('./capture.cjs');
 
 const root = path.resolve(__dirname, '../examples/frameworks');
 const origin = 'https://workshop.test';
@@ -126,7 +126,16 @@ async function run(output) {
       await check(page, 'dark', 'dark');
       assert.match(await page.getByRole('status').innerText(), /could not save/);
       await page.addStyleTag({ content: ':root { font-size: 200%; }' });
-      await check(page, 'dark', 'dark');
+      for (const width of [320, 768]) {
+        await page.setViewportSize({ width, height: 720 });
+        await check(page, 'dark', 'dark');
+        assert.equal(await page.locator('h1').evaluate(textLines), 2, `${variant} ${width}: split heading`);
+        for (const input of await page.locator('form input[name="time"]').all()) {
+          const time = await input.evaluateHandle(el => el.nextSibling);
+          assert.equal(await time.evaluate(textLines), 1, `${variant} ${width}: split time`);
+        }
+        assert.equal(await page.locator('form label span').evaluate(textLines), 1, `${variant} ${width}: split Full label`);
+      }
       assert.deepEqual(errors, []);
       await context.close();
 

@@ -24,31 +24,77 @@ async function settle(page) {
   });
 }
 
+// Use on a single text node or an element with plain text only.
+function textLines(node) {
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  return new Set(Array.from(range.getClientRects(), rect => rect.top)).size;
+}
+
 function measure() {
   const root = document.documentElement;
   const outside = [];
   const clipped = [];
+  const splitWords = [];
+  const cellSpills = [];
+  const scrollAreas = [];
+  let hiddenOutside = 0;
   const ids = new Set();
   const duplicates = new Set();
+  const range = document.createRange();
   for (const el of document.querySelectorAll('body, body *')) {
     if (el.id && ids.has(el.id)) duplicates.add(el.id);
     if (el.id) ids.add(el.id);
     const rect = el.getBoundingClientRect();
     if (!rect.width || !rect.height) continue;
     const tag = el.localName + (el.id ? '#' + el.id : '');
-    if ((rect.left < -1 || rect.right > root.clientWidth + 1) && outside.length < 30) {
-      outside.push({ tag, left: Math.round(rect.left), right: Math.round(rect.right) });
-    }
     const style = getComputedStyle(el);
+    if (style.visibility !== 'visible') {
+      if (rect.left < -1 || rect.right > root.clientWidth + 1) hiddenOutside++;
+      continue;
+    }
+    if (el.scrollWidth > el.clientWidth + 1 && ['auto', 'scroll'].includes(style.overflowX) && scrollAreas.length < 30) {
+      scrollAreas.push({ tag, extra: el.scrollWidth - el.clientWidth, top: Math.round(rect.top + scrollY) });
+    }
+    if ((rect.left < -1 || rect.right > root.clientWidth + 1) && outside.length < 30) {
+      let container = el.parentElement;
+      while (container && container !== document.body) {
+        if (container.scrollWidth > container.clientWidth + 1 && ['auto','scroll'].includes(getComputedStyle(container).overflowX)) break;
+        container = container.parentElement;
+      }
+      outside.push({ tag, left: Math.round(rect.left), right: Math.round(rect.right), localScroll: !!container && container !== document.body });
+    }
+    if (cellSpills.length < 30 && el.matches('th,td') && el.scrollWidth > el.clientWidth + 2 && style.overflowX === 'visible') {
+      cellSpills.push({ tag, row: el.parentElement.rowIndex, column: el.cellIndex, extra: el.scrollWidth - el.clientWidth });
+    }
     const x = el.scrollWidth > el.clientWidth + 1 && ['clip', 'hidden'].includes(style.overflowX);
     const y = el.scrollHeight > el.clientHeight + 1 && ['clip', 'hidden'].includes(style.overflowY);
     if ((x || y) && clipped.length < 30) clipped.push({ tag, x, y });
+    // Check short labels only. Do not copy their text to the report.
+    if (splitWords.length >= 30 || rect.width < 3 ||
+        !el.matches('h1,h2,h3,button,a,label,span,strong,small,time,th,td,dt,dd,legend')) continue;
+    for (const node of el.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE || node.length > 120) continue;
+      for (const match of node.data.matchAll(/[\p{Script=Latin}\d]+(?::\d+)?/gu)) {
+        const length = match[0].length;
+        if (length < 3 || length > 16) continue;
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + length);
+        const boxes = Array.from(range.getClientRects());
+        const lines = new Set(boxes.map(box => box.top)).size;
+        if (lines > 1) {
+          splitWords.push({ tag, length, lines, top: Math.round(boxes[0].top + scrollY) });
+          break;
+        }
+      }
+      if (splitWords.length >= 30) break;
+    }
   }
   return {
     viewport: [root.clientWidth, innerHeight],
     document: [root.scrollWidth, root.scrollHeight],
     overflowPx: Math.max(0, root.scrollWidth - root.clientWidth),
-    outside, clipped, duplicateIds: [...duplicates],
+    outside, hiddenOutside, scrollAreas, clipped, splitWords, cellSpills, duplicateIds: [...duplicates],
     brokenImages: [...document.images].filter(img => img.complete && !img.naturalWidth).length,
     pendingImages: [...document.images].filter(img => !img.complete).length,
     missingAlt: document.querySelectorAll('img:not([alt])').length,
@@ -56,20 +102,55 @@ function measure() {
   };
 }
 
-async function scan(target, output, ready) {
+function axePath() {
+  try { return require.resolve('axe-core/axe.min.js', { paths: [__dirname, process.cwd()] }); }
+  catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error;
+    console.warn('Accessibility scan skipped: axe-core not found. Check labels, focus and contrast manually.');
+    return null;
+  }
+}
+
+async function accessibility(page, axe) {
+  await page.addScriptTag({ path: axe });
+  return page.evaluate(async () => {
+    const { violations, incomplete } = await window.axe.run(document, {
+      preload: false,
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+    });
+    return {
+      failures: violations.map(rule => ({ id: rule.id, count: rule.nodes.length,
+        targets: rule.nodes.slice(0, 10).map(node => node.target) })),
+      manual: incomplete.map(rule => ({ id: rule.id, count: rule.nodes.length })),
+    };
+  });
+}
+
+async function scan(target, output, ready, review, action) {
   const local = target === 'demo';
-  const url = new URL(local ? demo : target);
-  if (!local && (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
+  const file = review && path.isAbsolute(target) && /\.html?$/i.test(target);
+  const url = new URL(local ? demo : file ? pathToFileURL(target) : target);
+  if (!local && !file && (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
       !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))) {
     throw new Error('Use demo or an authorized local HTTP(S) test URL.');
   }
   const browser = await driver().chromium.launch();
   try {
     await mkdir(output, { mode: 0o700 });
-    const report = { browser: browser.version(), dpr: 1, runs: [] };
-    for (const [width, height] of [[320, 720], [390, 844], [768, 1024], [1280, 720], [1440, 900]]) {
+    const locale = process.env.ASTRA_LOCALE || 'en-US';
+    const report = { browser: browser.version(), dpr: 1, locale, runs: [] };
+    const sizes = [[320, 720], [390, 844], [768, 1024], [1280, 720], [1440, 900]];
+    let axe;
+    if (review) {
+      axe = axePath();
+      report.axeAvailable = Boolean(axe);
+      sizes.push([390, 844, 'dark'], [1280, 720, 'dark'], [320, 720, 'light', 200], [1024, 720, 'light', 200]);
+    }
+    const warnings = new Set();
+    for (const [width, height, colorScheme = 'light', font = 100] of sizes) {
       const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1,
-        locale: 'en-US', colorScheme: 'light', reducedMotion: 'reduce' });
+        locale, colorScheme, reducedMotion: 'reduce' });
+      if (file) await page.route(/^https?:/, route => route.abort());
       const errors = { js: 0, console: 0, http: 0, failedRequests: 0 };
       page.on('pageerror', () => errors.js++);
       page.on('console', message => { if (message.type() === 'error') errors.console++; });
@@ -79,16 +160,77 @@ async function scan(target, output, ready) {
       if (response && !response.ok()) throw new Error(`Document returned HTTP ${response.status()}`);
       if (new URL(page.url()).origin !== url.origin) throw new Error('Unexpected redirect.');
       if (ready) await page.locator(ready).waitFor({ state: 'visible', timeout: 10000 });
+      if (font !== 100) await page.addStyleTag({ content: `:root { font-size: ${font}% !important; }` });
       await settle(page);
       const metrics = await page.evaluate(measure);
-      const name = `${width}x${height}`;
+      const name = `${width}x${height}` + (colorScheme === 'dark' ? '-dark' : font === 200 ? '-large' : '');
+      if (review) {
+        const flag = text => warnings.add(`${name}: ${text}`);
+        if (metrics.overflowPx) flag(`Page too wide by ${metrics.overflowPx}px. Inspect the widest child.`);
+        if (metrics.brokenImages || metrics.missingAlt) flag('Inspect broken or unnamed images.');
+        if (metrics.failedFonts) flag('Font load failed. Check the rendered type and fallback.');
+        if (metrics.duplicateIds.length) flag('Check duplicate IDs.');
+        if (metrics.cellSpills.length) {
+          const cell = metrics.cellSpills[0];
+          flag(`${metrics.cellSpills.length} possible cell spills. Check row ${cell.row}, column ${cell.column} (zero-based). Inspect cells even inside a scrolling table.`);
+        }
+        const split = metrics.splitWords.find(item => item.tag.startsWith('button')) || metrics.splitWords[0];
+        if (split) flag(`Check ${split.tag} at y=${split.top}px: one short word spans ${split.lines} lines. Inspect the available width.`);
+        if (action) {
+          const control = page.locator(action);
+          const box = await control.boundingBox({ timeout: 3000 });
+          metrics.actionTop = box && Math.round(box.y);
+          if (!box || box.y < 0 || box.y + box.height > height || box.x < 0 || box.x + box.width > width) {
+            flag(`Main action not fully in view at y=${metrics.actionTop}. Check the path to this action.`);
+          } else {
+            metrics.actionCovered = await control.evaluate(el => {
+              const b = el.getBoundingClientRect();
+              return !el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+            });
+            if (metrics.actionCovered) flag('Check the center of the main action for an overlay or disabled pointer events.');
+          }
+        }
+        if (axe && font === 100 && [390, 1280].includes(width)) {
+          metrics.accessibility = await accessibility(page, axe);
+          const { failures, manual } = metrics.accessibility;
+          metrics.contrast = {
+            failed: failures.find(rule => rule.id === 'color-contrast')?.targets || [],
+            manual: manual.find(rule => rule.id === 'color-contrast')?.count || 0,
+          };
+          for (const rule of failures) flag(`${rule.id}: ${rule.count} failures, first: ${rule.targets[0]}.`);
+        }
+      }
       for (const fullPage of [false, true]) {
         await page.screenshot({ path: path.join(output, `${name}-${fullPage ? 'full' : 'view'}.png`),
           fullPage, animations: 'disabled', caret: 'hide', timeout: 20000 });
       }
+      if (review && name === '390x844') {
+        // Reuse the loaded page. A fresh page at every width can miss stale layout state.
+        report.resize = [];
+        for (const next of [768, 1280, 390]) {
+          await page.setViewportSize({ width: next, height });
+          await settle(page);
+          const after = await page.evaluate(measure);
+          report.resize.push({ width: next, overflowPx: after.overflowPx, splitWords: after.splitWords });
+          if (after.overflowPx || after.splitWords.length) {
+            warnings.add(`Live resize to ${next}px: ${after.overflowPx}px extra width, ${after.splitWords.length} split words. Compare with a fresh load.`);
+          }
+          await page.screenshot({ path: path.join(output, `resize-${next}.png`), animations: 'disabled', caret: 'hide' });
+        }
+      }
+      if (review && Object.values(errors).some(Boolean)) warnings.add(`${name}: Check page errors and failed requests.`);
       report.runs.push({ name, ...metrics, errors });
-      console.log(`${name}: overflow ${metrics.overflowPx}px, outside ${metrics.outside.length}, possible clips ${metrics.clipped.length}`);
+      console.log(`${name}: overflow ${metrics.overflowPx}px, outside ${metrics.outside.length}, possible clips ${metrics.clipped.length}, split words ${metrics.splitWords.length}`);
       await page.close();
+    }
+    if (review) {
+      report.warnings = [...warnings];
+      if (warnings.size) {
+        console.warn('REVIEW REQUIRED. Inspect each warning, fix confirmed issues and repeat the same run.');
+        for (const warning of warnings) console.warn(warning);
+        process.exitCode = 2;
+      }
+      console.log('Open the first-screen images. Check the main object, copy, totals, keyboard path and recovery separately.');
     }
     await writeFile(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
   } finally {
@@ -96,14 +238,16 @@ async function scan(target, output, ready) {
   }
 }
 
-module.exports = { driver, demo, measure, settle };
+module.exports = { driver, demo, measure, settle, textLines, axePath, accessibility };
 if (require.main === module) {
-  const [target, output, ready] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const review = args[0] === '--review';
+  const [target, output, ready, action] = review ? args.slice(1) : args;
   if (!target || !output) {
-    console.error('node scripts/capture.cjs demo|http://localhost:3000 new-output-folder [ready-selector]');
+    console.error('node scripts/capture.cjs [--review] demo|http://localhost:3000 new-output-folder [ready-selector] [main-action-selector]');
     process.exitCode = 1;
   } else {
-    scan(target, output, ready).catch(error => {
+    scan(target, output, ready, review, action).catch(error => {
       console.error(error.message);
       process.exitCode = 1;
     });

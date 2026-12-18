@@ -13,11 +13,19 @@ The [illustration](../examples/frameworks/print.svg), [form behavior](../example
 
 ### Reference pictures
 
-![Workshop form at 1280 CSS pixels](../examples/frameworks/wide.png)
+The same **System** button is selected in all four pictures. Compare the page, the checked time, and the action. The illustration keeps its print colors.
 
-![Workshop form at 390 CSS pixels](../examples/frameworks/narrow.png)
+![Light workshop at 1280 CSS pixels](../examples/frameworks/wide.png)
 
-These are the initial views in Chromium 160.0.8195.19 at DPR 1. In the package test, the four PNG files for each of these two widths had the same SHA-256 hash. One image per size is enough here. This does not mean other fonts, browsers, zoom settings, or interactions produce identical pixels. The automated layout check compares three boxes with a tolerance of 2 CSS pixels. It does not compare hashes.
+![Dark workshop at 1280 CSS pixels](../examples/frameworks/wide-dark.png)
+
+![Light workshop at 390 CSS pixels](../examples/frameworks/narrow.png)
+
+![Dark workshop at 390 CSS pixels](../examples/frameworks/narrow-dark.png)
+
+These are initial views in Chromium 160.0.8195.19 at DPR 1. At 390 and 1280 px, the four versions produced identical PNGs for each width and theme. The layout test compares three boxes within 2 CSS pixels. It does not compare hashes.
+
+**What if the files differ?** At 320 px in dark mode, the Tailwind 4 image differed from plain CSS in nine pixels along one rounded corner. The largest channel difference was 1 out of 255. The picker position, size, border, and background matched. We kept the CSS. Use [the image comparison steps](07-screenshots.md) to locate a difference before changing a layout. A tiny change to a check mark can matter more than a large change to a shadow.
 
 ## 1. Read the design without framework names
 

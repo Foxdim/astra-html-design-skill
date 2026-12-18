@@ -72,6 +72,32 @@ The queried element is the outer `.slot`; the changing element is the inner `.pr
 
 `body { overflow-x:hidden }` does not fix the root cause. Negative margins, absolute positioning, transformed decoration, pseudo elements, `pre`, SVG, long file names, local `select`, `fieldset`, and `iframe` need separate checks. Matching `scrollWidth` alone is not proof of visibility.
 
+### Check one short value inside the layout
+
+Try this on a test page with a small screen and larger text. Pick a short time, price, or name that you know should fit. Check its actual lines. A page can have no horizontal scroll while a time reads `10:` on one line and `15` on the next.
+
+1. Test at 320 px and again at a width where the page normally has two columns. Make the root font twice as large for a stress test. This is not browser zoom.
+2. Check the label, the value, and the control beside it. If each letter is on a separate line, inspect the space left after the image, gaps, padding, and other columns. `overflow-wrap: anywhere` can hide the problem from a width test.
+3. Let the row use more lines **between** its parts. Move the time below the name. Collapse a side panel when the parent has too little room. Do not shrink all text or hide the value.
+4. Repeat the same test. Look at the picture too. A line count cannot detect text covered by another element.
+
+Example with Playwright and the [print queue](../examples/dashboard/index.html) already open. Run from the skill folder in a CommonJS script with a Playwright `page`. Use one plain text element, not a row with icons or mixed text sizes.
+
+```js
+const { textLines } = require('./scripts/capture.cjs');
+await page.setViewportSize({ width: 320, height: 720 });
+const style = await page.addStyleTag({ content: ':root { font-size: 200%; }' });
+const lines = await page.locator('.job time').first().evaluate(textLines);
+await style.evaluate(node => node.remove());
+if (lines !== 1) throw new Error(`Expected 10:15 on one line, got ${lines}`);
+```
+
+In the [working queue](../examples/dashboard/dashboard.css), the row checks the width of the queue. The two-column layout checks the width of the app. A `rem` in a media query uses the initial font size, not a root font size set in page CSS. The same viewport rule can stay active even as the side panel doubles in width.
+
+### Cross a boundary without reloading
+
+Test both a fresh load and a live change. In the [atelier test](../scripts/test-atelier.cjs), the same tab goes from 832 to 833 to 1280 and back to 832 px. An earlier layout passed both fresh loads but the picture kept a wide shape when the text moved beside it. It covered the heading. The fix lets the page container change the columns and the nearest content container change the picture shape. Compare the image's right edge with the title's left edge, or its bottom edge with the title's top edge when stacked. Use this test only for regions that must not overlap.
+
 ## Short screens, mobile keyboard, fixed areas
 
 - Let the content grow. For an intro section meant to fill a short screen, consider `min-block-size:100svh`; `dvh` fits a tracked panel as browser bars change. Do not lock the whole page with `height:100vh`. Dynamic units do not resolve the virtual keyboard everywhere.

@@ -81,6 +81,8 @@ Check `light-dark()` support against the target browsers. The examples use `ligh
 
 ## 6. Design both palettes
 
+Compare the [light phone view](../examples/frameworks/narrow.png) with the [dark phone view](../examples/frameworks/narrow-dark.png). System stays selected. The artwork stays the same. The text on the main button changes from white to dark blue because the button itself becomes lighter.
+
 Pick colors for page, surface, text, secondary text, border, selection, focus, main action, text on the action, warning, and error. Never use a whole-page `filter: invert()`. Preserve real product photos and print colors. Check the brand mark, chart lines, code blocks, placeholders, native inputs, disabled options, error text, and open dialogs. Keep focus visible on both surfaces. Use system colors in forced-colors mode where needed.
 
 Do not animate the first load. For a manual change, immediate feedback is enough. If a transition helps, make it short, limit it to color properties, and respect reduced motion. Avoid `transition: all` on the page. A theme change must not reset form values, move focus, submit a form, or change the layout.
@@ -93,5 +95,7 @@ Do not animate the first load. For a manual change, immediate feedback is enough
 4. Choose System. Verify that the manual value is gone. Check the current system color immediately and after reload. Open a second tab on the same origin. Change the preference in either tab.
 5. Test keyboard selection, visible focus, 320px width, large text, no JavaScript, invalid stored data, and blocked storage. Compare a real control and actual colors, not only the root attribute.
 6. Verify the initial drawing under slow loading with a browser filmstrip or recording if available. An early DOM check can prove the script ran before the body. A final screenshot alone cannot prove there was no flash.
+
+**If a test click times out:** Find the actual input. In the workshop the radio covers the text so the whole option is clickable. A test that targets the inner `span` can report an intercepted click. Use `page.getByRole('radio', { name: 'Dark' }).click()` and check the result. Do not force the click or remove the larger target to make the test pass.
 
 See [30 Examples](30-framework-examples.md) and [the browser test](../scripts/test-themes.cjs). Report which conditions you ran. A browser's emulated device preference is not a test on a physical device.

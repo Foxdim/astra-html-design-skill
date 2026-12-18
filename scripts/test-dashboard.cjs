@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { mkdir } = require('node:fs/promises');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { driver, measure, settle } = require('./capture.cjs');
+const { driver, measure, settle, textLines } = require('./capture.cjs');
 
 async function run(output) {
   if (output) await mkdir(output, { mode: 0o700 });
@@ -95,10 +95,16 @@ async function run(output) {
       await checkFit();
     }
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.setViewportSize({ width: 320, height: 720 });
     await page.reload();
     await page.addStyleTag({ content: ':root { font-size: 200%; }' });
-    await checkFit();
+    for (const width of [1024, 320]) {
+      await page.setViewportSize({ width, height: 720 });
+      await checkFit();
+      const lines = await rows.first().locator('strong').evaluate(textLines);
+      assert.ok(lines >= 1 && lines <= 2, `Night Market: ${lines} lines at ${width}px`);
+      assert.equal(await rows.first().locator('time').evaluate(textLines), 1);
+      assert.ok(await button(/Night Market.*Due.*10:15/).isVisible());
+    }
     await rows.first().click();
     await checkFit();
     assert.ok(await focused(title));

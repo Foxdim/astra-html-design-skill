@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Class desk | Flint Studio</title>
+  <script src="../frameworks/appearance.js"></script>
+  <link rel="stylesheet" href="../frameworks/appearance.css">
+  <link rel="stylesheet" href="atelier.css">
+  <script defer src="atelier.js"></script>
+</head>
+<body class="desk">
+  <header>
+    <a class="brand" href="index.html">Flint Studio</a>
+    <a href="index.html">Visitor view</a>
+    <fieldset class="theme-picker" aria-label="Theme" hidden>
+      <label><input type="radio" name="appearance" value="system" checked><span>System</span></label>
+      <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
+      <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>
+    </fieldset>
+    <p id="theme-note" role="status"></p>
+  </header>
+  <main>
+    <p class="kicker">Class desk / Sat 12 June 2027</p>
+    <h1>First lessons</h1>
+    <div class="toolbar">
+      <p id="count" role="status"></p>
+      <label><input type="checkbox" id="open-only"> Open classes only</label>
+    </div>
+    <ol id="classes"></ol>
+    <p id="empty" hidden>All classes are full. Clear the filter to see the day.</p>
+    <p id="result" role="status"></p>
+    <p class="note">Sample roster. Changes stay here until you reload or leave. They do not update the visitor preview.</p>
+  </main>
+  <dialog aria-labelledby="edit-title">
+    <h2 id="edit-title">Edit class</h2>
+    <form id="edit">
+      <label for="booked">Places booked (0 to 6)</label>
+      <input id="booked" type="number" min="0" max="6" step="1" required autofocus>
+      <div class="controls">
+        <button type="button" id="cancel">Cancel</button>
+        <button>Save count</button>
+      </div>
+    </form>
+  </dialog>
+  <noscript>Enable JavaScript to use the sample roster.</noscript>
+</body>
+</html>

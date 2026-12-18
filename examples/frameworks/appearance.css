@@ -1,3 +1,14 @@
+/* At large text sizes, spend less of the available width on padding. */
+main, main > div:last-child { container-type: inline-size; }
+@container (width < 17rem) {
+  main > div:last-child { padding-inline: .375rem; }
+}
+@container (width < 9rem) {
+  main > div:last-child h1 { font-size: 1.375rem; line-height: 1.2; }
+  main form label:has(input) { flex-wrap: wrap; gap: .25rem; padding-inline: .25rem; overflow-wrap: normal; }
+  main button[type] { padding-inline: .25rem; }
+}
+
 /* The device chooses the palette until the root has a resolved value. */
 :root {
   color-scheme: light dark;
