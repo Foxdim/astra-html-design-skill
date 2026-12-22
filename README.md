@@ -3,9 +3,8 @@
 <p align="center">
   <img src="https://img.shields.io/badge/ASTRA-HTML%20DESIGN-7C5CFC?style=for-the-badge&logo=html5&logoColor=white" />
   <img src="https://img.shields.io/badge/AI-CODING%20SKILL-00A67E?style=for-the-badge&logo=openai&logoColor=white" />
+  <img src="https://img.shields.io/badge/LICENSE-MITNC--1.0-red?style=for-the-badge" />
 </p>
-
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
 
 **Build beautiful interfaces. Write better code. Design with intelligence.**
 
