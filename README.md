@@ -3,7 +3,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/ASTRA-HTML%20DESIGN-7C5CFC?style=for-the-badge&logo=html5&logoColor=white" />
   <img src="https://img.shields.io/badge/AI-CODING%20SKILL-00A67E?style=for-the-badge&logo=openai&logoColor=white" />
-  <img src="https://img.shields.io/badge/LICENSE-Apache%202.0-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/LICENSE-MITNC--1.0-red?style=for-the-badge" />
 </p>
 
 **Build beautiful interfaces. Write better code. Design with intelligence.**
@@ -238,7 +238,7 @@ Every contribution helps make Astra better.
 
 ## 📄 License
 
-This project is licensed under the **Apache License 2.0**.
+This project is licensed under the **MIT + NO CLAUDE License (MITNC-1.0)**.
 
 See the [LICENSE](LICENSE) file for details.
 
